@@ -19,9 +19,15 @@ ap.add_argument("--land", type=float, default=134.74, help="non-Antarctic land a
 ap.add_argument("--xscale", default="linear", choices=["linear", "stretched"], help="stretched = recent centuries get more width (non-linear time axis)")
 ap.add_argument("--step", type=float, default=2.0, help="sampling step in years")
 ap.add_argument("--out", default="out/diagram.svg")
+ap.add_argument("--normalize", default="none", choices=["none","modelled","land"],
+    help="none = km2 | modelled = share of the summed modelled entities (no blank space) | "
+         "land = share of all non-Antarctic land with an explicit grey residual band")
 ap.add_argument("--title", default="Territory held by the world's civilizations and empires over time")
 ap.add_argument("--data", default="data")
 a = ap.parse_args()
+NORM = a.normalize != "none"
+if a.normalize == "modelled" and a.start < -3100: a.start = -3100   # nothing modelled earlier
+if NORM: a.mode = "stacked"
 
 # ---------------- load
 L = list(csv.DictReader(open(os.path.join(a.data, "lineages.csv"), encoding="utf-8")))
@@ -61,8 +67,23 @@ while y < a.end: ys.append(y); y += a.step
 ys.append(a.end)
 vals = {l["id"]: [val(l["id"], y) for y in ys] for l in L}
 totals = [sum(vals[l["id"]][i] for l in L) for i in range(len(ys))]
+if a.normalize == "modelled":
+    for i in range(len(ys)):
+        t_ = totals[i]
+        for l in L: vals[l["id"]][i] = vals[l["id"]][i] * 100 / t_ if t_ > 0 else 0.0
+        totals[i] = 100.0 if t_ > 0 else 0.0
+elif a.normalize == "land":
+    for i in range(len(ys)):
+        for l in L: vals[l["id"]][i] = vals[l["id"]][i] * 100 / a.land
+        totals[i] = totals[i] * 100 / a.land
+    L.append({"id": "residual", "label": "Other polities, stateless & unmodelled land", "group": "Residual", "color": "#cfcfcf",
+              "light": 0.8, "peak": 0.0, "first": a.start, "confidence": "-", "source": "remainder of non-Antarctic land"})
+    vals["residual"] = [max(0.0, 100 - totals[i]) for i in range(len(ys))]
+    K["residual"] = [(a.start, 0.0)]
+    GROUPS.append("Residual")
+if NORM: a.ymax = 100.0
 over = [(ys[i], totals[i]) for i in range(len(ys)) if totals[i] > a.ref]
-over = [(y_, t_) for y_, t_ in over if t_ > a.ymax]
+over = [(y_, t_) for y_, t_ in over if t_ > a.ymax and not NORM]
 if a.mode == "stacked" and over: print("WARNING: stacked total exceeds the y axis at", over[:3])
 
 # ---------------- geometry
@@ -78,9 +99,12 @@ def frac(y):
 def X(y): return ML + frac(y) * PW
 def Y(v): return MT + PH - v / a.ymax * PH
 esc = html.escape
+SUB = {"none": f"Territorial extent in million km² (left) and as % of a fixed {a.ref:g} million km² reference — land substantially modified by humans today (right).",
+       "modelled": "Share of the combined territory of all modelled entities at each date (no blank space — but early dates are dominated by the few entities modelled, so read as relative share only).",
+       "land": f"Share of all non-Antarctic land ({a.land:g} M km²) at each date; grey = other polities, stateless or unmodelled land (the former blank space, now made explicit)."}[a.normalize]
 out = ['@@SVGOPEN@@', '@@BG@@',
        f'<text x="{ML}" y="38" font-size="25" font-weight="700" fill="#222">{esc(a.title)}</text>',
-       f'<text x="{ML}" y="62" font-size="13" fill="#555">Territorial extent in million km² (left) and as % of a fixed {a.ref:g} million km² reference — land substantially modified by humans today (right). '
+       f'<text x="{ML}" y="62" font-size="13" fill="#555">{SUB} '
        f'Mode: {a.mode}; time axis: {a.xscale}{" (non-linear: recent centuries stretched)" if a.xscale=="stretched" else ""}. Approximate; see data/lineages.csv.</text>']
 # y grid
 v = 0
@@ -89,11 +113,11 @@ while v <= a.ymax + 1e-9:
     out.append(f'<line x1="{ML}" x2="{ML+PW}" y1="{yy:.1f}" y2="{yy:.1f}" stroke="#ddd" stroke-width="0.7"/>')
     out.append(f'<text x="{ML-8}" y="{yy+4:.1f}" font-size="12" fill="#444" text-anchor="end">{v:g}</text>')
     v += 10
-for p in (10, 25, 50, 75, 100, 120):
+for p in (() if NORM else (10, 25, 50, 75, 100, 120)):
     yy = Y(a.ref * p / 100)
     if yy >= MT: out.append(f'<text x="{ML+PW+8}" y="{yy+4:.1f}" font-size="12" fill="#777">{p}%</text>')
-out.append(f'<text transform="translate({22},{MT+PH/2}) rotate(-90)" font-size="13" fill="#444" text-anchor="middle">Territory (million km²)</text>')
-out.append(f'<text transform="translate({W-18},{MT+PH/2}) rotate(90)" font-size="13" fill="#777" text-anchor="middle">% of human-modified land ({a.ref:g} M km²)</text>')
+out.append(f'<text transform="translate({22},{MT+PH/2}) rotate(-90)" font-size="13" fill="#444" text-anchor="middle">{"Share of total (%)" if NORM else "Territory (million km²)"}</text>')
+out.append(f'<text transform="translate({W-18},{MT+PH/2}) rotate(90)" font-size="13" fill="#777" text-anchor="middle">{"" if NORM else f"% of human-modified land ({a.ref:g} M km²)"}</text>')
 # x ticks
 if a.xscale == "stretched": ticks = [-3000, -2000, -1000, -500, 0, 500, 1000, 1250, 1500, 1600, 1700, 1800, 1900, 2000]
 else:
@@ -165,7 +189,7 @@ for idx, (kind, it) in enumerate(items):
         out.append(f'<text x="{x0:.1f}" y="{y0:.1f}" font-size="11.5" font-weight="700" fill="#222">{esc(it)}</text>')
     else:
         out.append(f'<rect x="{x0+6:.1f}" y="{y0-9:.1f}" width="11" height="10" fill="{it["color"]}"/>')
-        out.append(f'<text x="{x0+22:.1f}" y="{y0:.1f}" font-size="10.5" fill="#333">{esc(it["label"][:46])} <tspan fill="#888">({it["peak"]:g}, {it["confidence"]})</tspan></text>')
+        out.append(f'<text x="{x0+22:.1f}" y="{y0:.1f}" font-size="10.5" fill="#333">{esc(it["label"][:46])} <tspan fill="#888">{"(remainder)" if it["id"]=="residual" else f"({it['peak']:g}, {it['confidence']})"}</tspan></text>')
 H = int(ly + 24 + per_col * 15 + 50)
 out.append(f'<text x="{ML}" y="{H-26}" font-size="11" fill="#666">Sources: Taagepera 1978/79/97; Turchin, Adams &amp; Hall 2006; Wikipedia “List of largest empires”; CIA World Factbook. H = published figure, M = peak published / shape interpolated, L = rough or disputed.</text>')
 out.append(f'<text x="{ML}" y="{H-10}" font-size="11" fill="#666">Entity names come from the supplied workbook (see data/workbook_coverage.csv). Succession rule: a successor’s band grows as its predecessor’s shrinks, so no territory is counted twice. Modern successor states are aggregated.</text>')
@@ -181,4 +205,4 @@ with open(os.path.splitext(a.out)[0] + "_series.csv", "w", newline="", encoding=
     for i, y in enumerate(ys):
         w.writerow([round(y)] + [round(vals[k][i], 4) for k in ids] + [round(totals[i], 3), round(totals[i] / a.ref * 100, 2)])
 mx = max(range(len(ys)), key=lambda i: totals[i])
-print(f"wrote {a.out}; peak stacked total {totals[mx]:.1f} M km2 ({totals[mx]/a.ref*100:.0f}% of ref) at year {ys[mx]:.0f}")
+print(f"wrote {a.out}; " + (f"modelled share of land peaks at {totals[mx]:.0f}% in {ys[mx]:.0f}" if a.normalize=="land" else f"peak stacked total {totals[mx]:.1f} ({totals[mx]/a.ref*100:.0f}% of ref) at year {ys[mx]:.0f}"))

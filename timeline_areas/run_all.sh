@@ -11,3 +11,8 @@ python3 04_make_svg.py --xscale stretched --out out/civilizations_area_stretched
 python3 04_make_svg.py --xscale stretched --mode overlay --ymax 40 \
         --title "Territory held by each civilization (overlapping, not stacked)" \
         --out out/civilizations_area_overlay_stretched_time.svg
+# --- share-of-total views
+python3 04_make_svg.py --xscale stretched --normalize modelled \
+        --title "Share of modelled territory held by each civilization" --out out/share_of_modelled_stretched_time.svg
+python3 04_make_svg.py --xscale stretched --normalize land \
+        --title "Share of all land held by each civilization (grey = other / unmodelled)" --out out/share_of_land_stretched_time.svg

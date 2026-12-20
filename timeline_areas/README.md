@@ -15,3 +15,7 @@
 * `stretched` time axis gives recent centuries more width (segment breaks marked in red); `linear` is the faithful one.
 * Areas are *control* estimates (Taagepera's definition), not claims. Confidence H/M/L is carried into the legend and the SVG tooltips.
 * Known gaps: many small polities, non-modelled land (white space), modern states are aggregated by region, Nazi-era Germany and Mongol/Xiongnu extents are rough.
+
+**Share-of-total views** (`--normalize modelled|land`)
+* `modelled`: each date divided by the sum of modelled entities → 100 % filled, no blank space. Early dates are dominated by whatever little is modelled (Egypt ≈ 100 % in 3000 BC), so read it as relative share only.
+* `land`: each date divided by all non-Antarctic land (134.74 M km²); the former blank space becomes an explicit grey “other polities, stateless & unmodelled” band.
