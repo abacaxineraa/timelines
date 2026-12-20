@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas of civilizations</title>
+<style>
+@font-face{font-family:'Source Sans 3';src:url(data:font/woff2;base64,/*FONT*/) format('woff2');font-weight:200 900;font-display:swap}
+:root{--ink:#163b37;--accent:#00685e;--line:#cbd9d4;--paper:#fafbf8;--muted:#4b625d;--sans:'Source Sans 3','Segoe UI','DejaVu Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+::selection{background:#00685e33}
+html{scrollbar-color:#abc2ba transparent}
+body{color:var(--ink);background:linear-gradient(120deg,#edf6f2,var(--paper) 45%);margin:0;font:14px/1.5 var(--sans)}
+main{max-width:1650px;margin:auto;padding:20px 3%}
+header,nav,label,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between{justify-content:space-between}
+header{display:grid;grid-template-columns:1fr auto auto auto;gap:12px 16px;border-bottom:2px solid;padding-bottom:16px}
+h1,h2{font:normal 2rem/1.15 Georgia,serif;margin:0;text-wrap:balance}h2{font-size:1.4rem}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent);border:1px solid #abc2ba;background:white;border-radius:4px;padding:7px;max-width:100%;transition:background-color .15s ease-out,border-color .15s ease-out}
+button,select,input[type=range],input[type=checkbox]{cursor:pointer}
+button:hover,select:hover{background:#e0eeea;border-color:#8fb0a6}button:active{background:#cfe3dd}
+button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.quiet{border-color:transparent;background:transparent;color:var(--accent)}
+nav{gap:0}nav button{padding:8px 16px;border-radius:0}nav button:first-child{border-radius:4px 0 0 4px}nav button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+#period,#count,#stateValue,output,input[type=number]{font-variant-numeric:tabular-nums}
+section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;margin-top:20px}
+aside{border-left:1px solid var(--line);padding-left:16px;min-width:0}
+input[type=number]{width:84px}input[type=checkbox]{width:16px;height:16px;margin:0}
+input[type=range]{padding:0;width:115px}label{gap:5px}
+.controls{padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+#frame{position:relative;height:clamp(380px,58vh,720px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+#frame.vertical{height:min(80vh,1100px);overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+#track{position:relative}#stage{position:sticky;left:0;top:0}
+canvas{display:block;width:100%}#stage canvas{height:100%;touch-action:none;cursor:crosshair}
+#overlay{position:absolute;top:0;left:0;pointer-events:none}
+.zoom{gap:0}.zoom button{min-width:34px}#zoomValue{min-width:52px;text-align:center}
+#exportPanel{inset:auto;top:120px;right:3%;margin:0;border:1px solid var(--line);border-radius:6px;padding:14px;color:var(--ink);background:white;box-shadow:0 10px 28px #163b3726;max-width:300px}
+#exportPanel:popover-open{display:grid;gap:10px}#exportPanel input{width:110px}
+#empty{position:absolute;inset:40px 0 32px;display:grid;place-content:center;justify-items:center;gap:4px}#empty p{margin:0;font-size:15px}
+#advanced[open]{flex-basis:100%}#advanced summary{cursor:pointer;color:var(--accent);padding:7px 0;width:max-content}
+#advanced .row{padding-top:8px}
+#statePlot{height:132px;touch-action:auto}
+#membership{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+#region{width:100%;margin-top:10px}
+#tip{position:absolute;pointer-events:none;max-width:80%;background:var(--ink);color:white;padding:8px;border-radius:4px;white-space:pre-line}
+#brush{position:absolute;top:0;bottom:28px;background:#006c6122;border-inline:1px solid var(--accent);pointer-events:none}
+.vertical #brush{border-inline:0;border-block:1px solid var(--accent)}
+small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline-offset:3px}#note{max-width:75ch}
+#search{width:100%;margin:10px 0}#list{max-height:60vh;overflow:auto;margin-top:10px}
+.entry{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 2px}
+.entry input[type=text]{min-width:0;flex:1;border-color:transparent;background:transparent;padding:5px 2px}
+.entry input[type=text]:hover,.entry input[type=text]:focus{border-color:var(--line);background:white}
+.entry:hover{background:#f0f6f3}
+.entry button{font-size:12px;padding:3px 6px;border-color:transparent;background:transparent;color:var(--accent)}
+@media(hover:hover){.entry button{opacity:0}.entry:hover button,.entry:focus-within button{opacity:1}}
+.entry span{width:10px;height:18px;flex:none;border-radius:2px}
+[hidden]{display:none!important}
+@media(max-width:1100px){header{grid-template-columns:auto auto 1fr}header h1{grid-column:1/-1}header>.row{justify-self:end}}
+@media(max-width:940px){section{grid-template-columns:minmax(0,1fr)}aside{border:0;padding:0}main{padding:14px}h1{font-size:1.8rem}#frame{height:420px}}
+@media(max-width:560px){header{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+  <header>
+    <h1>Atlas of civilizations</h1>
+    <select id="dataset" aria-label="Dataset">
+      <option value="history">Historical lineages</option>
+      <option value="combined">History + modern countries</option>
+      <option value="modern">Modern countries · 1960–2024</option>
+    </select>
+    <nav><button id="land">Territory</button><button id="people">Population</button></nav>
+    <div class="row"><button id="reset" class="quiet">Reset view</button><button id="export">Export PNG</button></div>
+    <div id="exportPanel" popover>
+      <label>Image length <input type="number" id="exportLength" min="200" max="30000" step="100"> px</label>
+      <small id="exportHint"></small>
+      <button id="exportGo">Download PNG</button>
+    </div>
+  </header>
+  <section>
+    <div>
+      <div class="row between">
+        <h2 id="period"></h2>
+        <div class="row">
+          <label><input id="names" type="checkbox">Names</label>
+          <select id="scale" aria-label="Measure"><option value="amount">Absolute</option><option value="share">Share of selection</option></select>
+          <select id="orientation" aria-label="Orientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select>
+          <div class="row zoom" id="zoomControls">
+            <button id="zoomOut" aria-label="Zoom out" title="Zoom out · Ctrl + wheel">−</button>
+            <output id="zoomValue"></output>
+            <button id="zoomIn" aria-label="Zoom in" title="Zoom in · Ctrl + wheel">+</button>
+            <button id="zoomFit" class="quiet">Fit</button>
+          </div>
+        </div>
+      </div>
+      <div class="row controls" id="time">
+        <label>From <input type="number" id="start"></label>
+        <label>To <input type="number" id="end"></label>
+        <select id="era" aria-label="Zoom to period">
+          <option value="">Jump to period</option><option value="all">Full timeline</option>
+          <option value="-1300,-1050">Bronze Age collapse</option><option value="-50,500">Imperial Rome</option>
+          <option value="1200,1400">Mongol expansion</option><option value="1492,1800">Oceanic expansion</option>
+          <option value="1900,1950">World wars</option><option value="1946,2024">Postwar era</option>
+          <option value="1960,1980">Decolonization</option><option value="1988,1995">Soviet breakup</option>
+          <option value="1990,2008">Yugoslav breakup</option><option value="2008,2015">Sudanese partition</option>
+        </select>
+        <details id="advanced">
+          <summary>More options</summary>
+          <div class="row">
+            <label>Time axis
+              <select id="axis">
+                <option value="linear">Linear</option>
+                <option value="log">Log · recent focus</option>
+              </select>
+            </label>
+            <label id="focusControl">Recent focus <input type="range" id="focus" min="0" max="100"><output id="focusValue"></output></label>
+            <label>Smoothing <input type="range" id="smooth" min="0" max="50"><output id="windowSize"></output></label>
+          </div>
+        </details>
+      </div>
+      <div class="row controls" id="snapshots" hidden></div>
+      <div id="frame"><div id="track"><div id="stage"><canvas id="plot" role="img"></canvas><canvas id="overlay" aria-hidden="true"></canvas><div id="brush" hidden></div><div id="empty" hidden><p id="emptyText"></p><button id="emptyAction" class="quiet"></button></div><div id="tip" hidden></div></div></div></div>
+      <p id="note"></p><a id="source" hidden target="_blank" rel="noopener">Population estimates &amp; references</a>
+      <div id="membership">
+        <div class="row between"><h2>States worldwide</h2><strong id="stateValue"></strong></div>
+        <canvas id="statePlot" role="img"></canvas>
+        <a href="https://correlatesofwar.org/data-sets/state-system-membership/" target="_blank" rel="noopener">Correlates of War · Year-end system membership</a>
+      </div>
+    </div>
+    <aside>
+      <div class="row between"><h2 id="listTitle">Civilizations</h2><small id="count"></small></div>
+      <select id="region" aria-label="Select region"></select>
+      <input type="search" id="search" placeholder="Search civilizations" aria-label="Search civilizations">
+      <div class="row"><button id="all">Select all</button><button id="none">Clear</button><button id="matches" class="quiet">Only matches</button></div>
+      <div id="list"></div>
+    </aside>
+  </section>
+</main>
+<script>
+'use strict';
+const [historyYears, territory, population, historyGroups, modernYears, countryAreas, countryPeople, regions, counts] = /*DATA*/;
+const byId = id => document.getElementById(id);
+const canvas = byId('plot'), ctx = canvas.getContext('2d');
+let years=historyYears, first=years[0], step=2;
+const last=years.at(-1);
+const boundary=modernYears[0];
+const combinedGroups={...historyGroups,...regions};
+const combinedAreas={};
+const lineageByRegion={
+  'North America':'spanish_america','South America':'spanish_america',Europe:'europe_modern',
+  Balkans:'europe_modern','Former USSR':'russia','North Africa and West Asia':'sw_asia_modern',
+  'South Asia':'india_modern','East Asia':'qing_china','Southeast Asia':'sea_modern',Oceania:'australia'
+};
+const lineageByCountry={
+  'East Germany':'germany','West Germany':'germany',
+  BEL:'belgium_neth',NLD:'belgium_neth',MAR:'africa_modern',DZA:'africa_modern',
+  TUN:'africa_modern',LBY:'africa_modern'
+};
+const continuations={
+  usa:'USA',canada:'CAN',mexico:'MEX',brazil:'BRA',egypt_modern:'EGY',ottoman_turkey:'TUR',
+  safavid_iran:'IRN',japan:'JPN',france:'FRA',germany:'DEU',italy:'ITA',britain:'GBR',
+  iberia:'ESP',portugal:'PRT',russia:'RUS',qing_china:'CHN',australia:'AUS'
+};
+const continuedKeys=Object.fromEntries(Object.entries(continuations).map(([key,country])=>[country,key]));
+const lineage = key=>continuedKeys[key] || lineageByCountry[key] || lineageByRegion[regions[key]] || 'africa_modern';
+const weights=historyYears.map(year=>{
+  const progress=Math.min(1,Math.max(0,(year-boundary)/20));
+  return progress*progress*(3-2*progress);
+});
+function blendAreas(historical,modern) {
+  return historyYears.map((year,index)=>{
+    const weight=weights[index], prior=historical?.[index] ?? 0;
+    if (!weight || !modern) return prior*(1-weight);
+    const center=year-boundary;
+    let sum=0, total=0;
+    for (let offset=-4; offset<=4; offset++) {
+      const value=modern[center+offset];
+      if (value===undefined) continue;
+      const factor=5-Math.abs(offset);
+      sum+=value*factor; total+=factor;
+    }
+    return prior*(1-weight)+weight*sum/total;
+  });
+}
+for (const [key,[name,values]] of Object.entries(territory)) {
+  const countryKey=continuations[key];
+  const blended=blendAreas(values,countryAreas[countryKey]?.[1]);
+  if (blended.some(Boolean)) combinedAreas[key]=[name,blended];
+  if (countryKey) combinedGroups[key]=regions[countryKey];
+  for (const [country,[label,sizes]] of Object.entries(countryAreas)) {
+    if (lineage(country)===key && country!==countryKey) {
+      combinedAreas[country]=[label,blendAreas(null,sizes)];
+    }
+  }
+}
+const colors = {};
+for (const groups of [historyGroups,regions]) {
+  const families = [...new Set(Object.values(groups))].sort();
+  const members = {};
+  for (const [key,group] of Object.entries(groups)) (members[group] ??= []).push(key);
+  families.forEach((group,family) => {
+    const hue = 172+family*137.508;
+    members[group].forEach((key,index) => {
+      // Golden-ratio spread keeps neighbouring members of one region apart in lightness.
+      const spread = index*0.618%1;
+      colors[key]=`hsl(${(hue+spread*16-8)%360} ${42+spread*20}% ${30+spread*42}%)`;
+    });
+  });
+}
+const combinedColors={...colors};
+const siblings={};
+for (const key of Object.keys(countryAreas)) {
+  const parent=lineage(key), index=siblings[parent] || 0;
+  siblings[parent]=index+1;
+  combinedColors[key]=index===0 || ['RUS','DEU','CHN','IND','AUS'].includes(key)
+    ? colors[parent] : `hsl(from ${colors[parent]} calc(h + ${index*17%54-27}) s ${32+index*19%39})`;
+}
+const colorOf=key=>state.combined ? combinedColors[key] : colors[key];
+const defaults = () => ({people:false, modern:false, combined:false, focus:50, modernExcluded:[], combinedExcluded:[],
+  year:1700, start:historyYears[0], end:last, radius:0, vertical:false, zoom:1,
+  names:true, scale:'amount', axis:'linear', aliases:{}, excluded:[], omitted:[]});
+let state = defaults();
+const storageKey = 'civilizations.atlas.v1';
+try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))); } catch {}
+if (state.combinedExcluded.some(key=>key in continuedKeys)) {
+  state.combinedExcluded=state.combinedExcluded.filter(key=>key in combinedAreas &&
+    (!continuations[key] || state.combinedExcluded.includes(continuations[key])));
+}
+const snapshot = () => state.people && !state.modern;
+const data = () => state.combined ? combinedAreas : state.modern ? (state.people ? countryPeople : countryAreas)
+  : (state.people ? population[state.year] : territory);
+const groupMap = () => state.combined ? combinedGroups : state.modern ? regions : historyGroups;
+const nameOf = key => state.aliases[key] || data()[key][0];
+const selectionKey = () => state.combined ? 'combinedExcluded' : state.modern ? 'modernExcluded' : state.people ? 'omitted' : 'excluded';
+const hiddenKeys = () => state[selectionKey()];
+const yearText = year => `${Math.abs(year)}${year < 0 ? ' BCE' : year > 0 ? ' CE' : ''}`;
+const percent = () => state.scale === 'share';
+const unit = () => percent() ? '% of selection' : state.people ? 'Million people' : 'Million km²';
+const format = value => Number(value.toPrecision(4)).toLocaleString('en-US',{maximumFractionDigits:4});
+let width, height, right, bottom, visible, hitRows, drag, hovered=null, plotColumns=[], ratio=1, exportLength=0, frame=0;
+let left=49, topY=45, total=1, offset=0, isVertical=false;
+const gutter=64, frameBox=byId('frame'), track=byId('track'), stage=byId('stage');
+const overlay = byId('overlay'), octx = overlay.getContext('2d');
+const schedule = () => { frame ||= requestAnimationFrame(() => {frame=0; draw();}); };
+const smoothCache = {source:null, radius:-1, series:new Map()};
+function smoothed(key) {
+  const source = data();
+  if (smoothCache.source!==source || smoothCache.radius!==state.radius)
+    Object.assign(smoothCache,{source,radius:state.radius,series:new Map()});
+  let series = smoothCache.series.get(key);
+  if (!series) {
+    const raw = source[key][1], radius = state.radius;
+    series = new Float64Array(raw.length);
+    let sum = 0, lower = 0, upper = 0;
+    for (let center=0; center<raw.length; center++) {
+      while (upper <= center+radius && upper < raw.length) sum += raw[upper++];
+      while (lower < center-radius) sum -= raw[lower++];
+      series[center] = sum<1e-9 ? 0 : sum/(upper-lower);
+    }
+    smoothCache.series.set(key,series);
+  }
+  return series;
+}
+function highlight(key) {
+  if (key===hovered) return;
+  hovered = key;
+  octx.setTransform(1,0,0,1,0,0); octx.clearRect(0,0,overlay.width,overlay.height);
+  const row = hitRows.find(item => item.key===key);
+  if (!row) return;
+  const from = snapshot() ? 12 : left;
+  logical(octx);
+  octx.save(); octx.beginPath(); octx.rect(from,topY,right-from,bottom-topY); octx.clip();
+  octx.fillStyle='#fafbf8b3'; octx.fillRect(from,topY,right-from,bottom-topY);
+  octx.fillStyle=colorOf(key); octx.fill(row.path); octx.restore();
+  if (!row.label) return;
+  drawLabel(octx,row.label,inkOn(colorOf(key)));
+}
+let logOffset = 50;
+const timeDistance = year => state.axis === 'log'
+  ? Math.log1p((state.end-year)/(last+logOffset-state.end))
+  : state.end-year;
+// Logical space is always horizontal: time runs along x from `left`, values grow up from `bottom`.
+const fraction = year => 1 - timeDistance(year)/timeDistance(state.start);
+const xYear = year => left + total*fraction(year) - offset;
+function timeAt(pixel) {
+  const distance = (1-(pixel-left+offset)/total)*timeDistance(state.start);
+  return state.end - (state.axis === 'log' ? (last+logOffset-state.end)*Math.expm1(distance) : distance);
+}
+const logical = pen => isVertical
+  ? pen.setTransform(0,ratio,-ratio,0,ratio*(bottom+gutter),0)
+  : pen.setTransform(ratio,0,0,ratio,0,0);
+const toScreen = (x,y) => isVertical ? [bottom+gutter-y,x] : [x,y];
+const fromScreen = (x,y) => isVertical ? [y,bottom+gutter-x] : [x,y];
+function measure() {
+  const zoomable = !snapshot();
+  isVertical = state.vertical && zoomable;
+  frameBox.classList.toggle('vertical',isVertical);
+  const viewWidth = frameBox.clientWidth, viewHeight = frameBox.clientHeight;
+  const exporting = exportLength && zoomable;
+  topY = isVertical ? 12 : 45;
+  const span = exporting ? exportLength : (isVertical ? viewHeight : viewWidth)-61;
+  total = zoomable && !exporting ? span*state.zoom : span;
+  track.style.width = (isVertical ? viewWidth : total+61)+'px';
+  track.style.height = (isVertical ? total+61 : viewHeight)+'px';
+  stage.style.width = viewWidth+'px'; stage.style.height = viewHeight+'px';
+  offset = exporting || !zoomable ? 0 : isVertical ? frameBox.scrollTop : frameBox.scrollLeft;
+  width = exporting && !isVertical ? span+61 : viewWidth;
+  height = exporting && isVertical ? span+61 : viewHeight;
+  right = left+span;
+  bottom = isVertical ? width-gutter : height-32;
+}
+function zoomAt(factor, along=(left+right)/2) {
+  if (snapshot()) return;
+  const year = timeAt(along);
+  state.zoom = Math.min(256,Math.max(1,state.zoom*factor));
+  measure();
+  const target = total*fraction(year)-(along-left);
+  if (isVertical) frameBox.scrollTop=target; else frameBox.scrollLeft=target;
+  offset = isVertical ? frameBox.scrollTop : frameBox.scrollLeft;
+  schedule();
+}
+
+const sans = getComputedStyle(document.body).getPropertyValue('--sans');
+function text(value, horizontal, vertical, align='left', font='13px sans-serif', limit=width, baseline='alphabetic') {
+  ctx.save(); ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.font=font.replace('sans-serif',sans); ctx.textAlign=align; ctx.textBaseline=baseline; ctx.fillStyle='#264944';
+  ctx.fillText(value,horizontal,vertical,limit); ctx.restore();
+}
+function drawPopulation() {
+  const rows = visible.map(key => {
+    const [,low,high] = data()[key];
+    return {key,low,high,value:(low+high)/2};
+  }).sort((one,two) => two.value-one.value);
+  const total = rows.reduce((sum,row) => sum+row.value,0);
+  const maximum = percent() ? total : rows[0].value;
+  const step = (bottom-topY)/rows.length;
+  rows.forEach(({key,low,high,value},index) => {
+    const center = topY + step*(index+0.5);
+    const amount = percent() ? `${format(100*value/total)}%` :
+      (low===high ? `${format(value)} M` : `${format(low)}–${format(high)} M`);
+    text(amount,right,center-7,'right','bold 14px sans-serif');
+    ctx.font=`bold 14px ${sans}`;
+    const space = right-ctx.measureText(amount).width-22;
+    if (state.names) text(nameOf(key),12,center-7,'left','bold 14px sans-serif',space);
+    ctx.fillStyle='#e5ede9'; ctx.fillRect(12,center,right-12,15);
+    const path = new Path2D(); path.rect(12,center,value/maximum*(right-12),15);
+    ctx.fillStyle=colors[key]; ctx.fill(path);
+    hitRows.push({key,center,amount,low,high,path});
+  });
+}
+
+function drawArea() {
+  const lowest = Math.max(0,Math.floor((state.start-first)/step));
+  const highest = Math.min(years.length-1,Math.ceil((state.end-first)/step));
+  const start = Math.max(lowest,Math.floor((timeAt(left)-first)/step)-1);
+  const end = Math.min(highest,Math.ceil((timeAt(right)-first)/step)+1);
+  const stepped = state.modern && !state.radius;
+  // Merge samples that land on the same pixel column; stepped series keep every year.
+  const columns = [];
+  for (let index=start; index<=end; index++) {
+    const pixel = Math.round(xYear(years[index])), column = columns.at(-1);
+    if (!stepped && column?.pixel===pixel) column.to=index+1;
+    else columns.push({pixel,from:index,to:index+1});
+  }
+  for (const column of columns) column.year = years[(column.from+column.to-1)>>1];
+  const positions = columns.map(column => xYear(column.year));
+  const totals = columns.map(() => 0);
+  const layers = visible.map(key => {
+    const series = smoothed(key);
+    const values = columns.map(({from,to},index) => {
+      let sum = 0;
+      for (let sample=from; sample<to; sample++) sum += series[sample];
+      const value = sum/(to-from);
+      totals[index] += value;
+      return value;
+    });
+    return {key,values};
+  }).filter(layer => layer.values.some(value => value>0));
+  if (!layers.length) return empty('No data in this period','Show full timeline',()=>range(first,last));
+  plotColumns = columns.map((column,index) => ({x:positions[index],year:column.year}));
+  const steppedAt = index => index && stepped;
+  // Scale over the whole selected period so scrolling never rescales the value axis.
+  let maximum = 100;
+  if (!percent()) {
+    const sums = new Float64Array(highest-lowest+1);
+    for (const key of visible) {
+      const series = smoothed(key);
+      for (let index=lowest; index<=highest; index++) sums[index-lowest] += series[index];
+    }
+    maximum = sums.reduce((most,value) => Math.max(most,value),0)*1.04;
+  }
+  const yValue = value => bottom - value/maximum*(bottom-topY);
+  logical(ctx);
+  for (let tick=0; tick<=4; tick++) {
+    const value = maximum*tick/4, vertical = yValue(value);
+    ctx.fillStyle='#dae4df'; ctx.fillRect(left,vertical,right-left,1);
+    const label = Number(value.toPrecision(3));
+    if (isVertical) text(label,toScreen(left,vertical)[0],left-8,'center');
+    else text(label,left-6,vertical+4,'right');
+  }
+  const tickCount = Math.max(1,Math.floor((right-left)/(isVertical ? 70 : 120))), gap = (right-left)/tickCount;
+  const niceStep = span => {
+    const power = 10**Math.floor(Math.log10(Math.max(span,1)));
+    return [1,2,5,10].map(factor => factor*power).find(size => size>=span*0.6);
+  };
+  const from = Math.max(state.start,timeAt(left)), to = Math.min(state.end,timeAt(right));
+  const ticks = new Set();
+  if (state.axis === 'log') {
+    for (let index=0; index<=tickCount; index++) {
+      const pixel = left+index*gap;
+      const local = Math.abs(timeAt(Math.max(left,pixel-gap/2))-timeAt(Math.min(right,pixel+gap/2)));
+      const size = niceStep(local/2);
+      ticks.add(Math.round(timeAt(pixel)/size)*size);
+    }
+  } else {
+    const size = niceStep((to-from)/tickCount);
+    for (let year=Math.ceil(from/size)*size; year<=to; year+=size) ticks.add(year);
+  }
+  let previous = -Infinity;
+  for (const year of [...ticks].filter(year => year>=from && year<=to).sort((one,two) => one-two)) {
+    const position = xYear(year);
+    if (position-previous<(isVertical ? 32 : 80)) continue;
+    if (isVertical) text(yearText(year),gutter-6,position,'right',undefined,gutter,'middle');
+    else text(yearText(year),position,bottom+22,position<left+30?'left':position>right-30?'right':'center');
+    previous=position;
+  }
+  let base = columns.map(() => bottom);
+  const labels = [];
+  ctx.save(); ctx.beginPath(); ctx.rect(left,topY,right-left,bottom-topY); ctx.clip();
+  for (const {key,values} of layers) {
+    const edge = values.map((value,index) => {
+      if (percent()) values[index] = totals[index] ? 100*value/totals[index] : 0;
+      return base[index] + yValue(values[index])-bottom;
+    });
+    const path = new Path2D();
+    edge.forEach((vertical,index) => {
+      if (steppedAt(index)) path.lineTo(positions[index],edge[index-1]);
+      path.lineTo(positions[index],vertical);
+    });
+    for (let index=base.length-1; index>=0; index--) {
+      path.lineTo(positions[index],base[index]);
+      if (steppedAt(index)) path.lineTo(positions[index],base[index-1]);
+    }
+    path.closePath(); ctx.fillStyle=colorOf(key); ctx.fill(path);
+    const label = state.names ? labelSpot(edge,base,positions,nameOf(key)) : null;
+    if (label) labels.push({key,...label});
+    hitRows.push({key,values,edge,path,label});
+    base=edge;
+  }
+  ctx.restore();
+  for (const label of labels) drawLabel(ctx,label,inkOn(colorOf(label.key)));
+}
+
+function drawLabel(pen, {x,y,size,lines,vertical}, color) {
+  const [screenX,screenY] = toScreen(x,y);
+  pen.save(); pen.setTransform(ratio,0,0,ratio,0,0); pen.translate(screenX,screenY);
+  if (vertical!==isVertical) pen.rotate(-Math.PI/2);
+  pen.font=`600 ${size}px ${sans}`; pen.textAlign='center'; pen.textBaseline='middle'; pen.fillStyle=color;
+  lines.forEach((line,index) => pen.fillText(line,0,(index-(lines.length-1)/2)*(size+2)));
+  pen.restore();
+}
+// Tries one line, then two lines, then rotated text until a label-sized box fits inside the band.
+function labelSpot(top, floor, positions, label) {
+  const words = label.split(' '), middle = Math.ceil(words.length/2);
+  const upright = [[13,[label]],[11,[label]]];
+  if (words.length>1) upright.push([11,[words.slice(0,middle).join(' '),words.slice(middle).join(' ')]]);
+  // `vertical` is in logical space, so upright screen text in vertical layout is logically vertical.
+  const variants = [...upright.map(variant => [...variant,isVertical]),[12,[label],!isVertical],[10,[label],!isVertical]];
+  for (const [size,lines,vertical] of variants) {
+    ctx.font=`600 ${size}px ${sans}`;
+    const long = Math.max(...lines.map(line => ctx.measureText(line).width))+10;
+    const short = lines.length*(size+2)+4;
+    const spot = bandWindow(top,floor,positions,vertical ? short : long,vertical ? long : short);
+    if (spot) return {...spot,size,lines,vertical};
+  }
+  return null;
+}
+// Thickest window at least `span` wide whose band keeps `need` pixels clear, via sliding min/max deques.
+function bandWindow(top, floor, positions, span, need) {
+  const tops = [], floors = [];
+  let lower = 0, best = null;
+  for (let upper=0; upper<positions.length; upper++) {
+    while (tops.length && top[tops.at(-1)] <= top[upper]) tops.pop();
+    while (floors.length && floor[floors.at(-1)] >= floor[upper]) floors.pop();
+    tops.push(upper); floors.push(upper);
+    while (lower<upper && positions[upper]-positions[lower+1] >= span) {
+      lower++;
+      while (tops[0]<lower) tops.shift();
+      while (floors[0]<lower) floors.shift();
+    }
+    if (positions[upper]-positions[lower] < span) continue;
+    const room = floor[floors[0]]-top[tops[0]];
+    if (room>=need && (!best || room>best.room))
+      best = {room,x:(positions[lower]+positions[upper])/2,y:(floor[floors[0]]+top[tops[0]])/2};
+  }
+  return best;
+}
+const probe = document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+const inks = {};
+function inkOn(color) {
+  if (!(color in inks)) {
+    probe.fillStyle=color; probe.fillRect(0,0,1,1);
+    const channel = value => (value/=255) <= 0.03928 ? value/12.92 : ((value+0.055)/1.055)**2.4;
+    const [red,green,blue] = probe.getImageData(0,0,1,1).data;
+    const light = 0.2126*channel(red)+0.7152*channel(green)+0.0722*channel(blue);
+    inks[color] = 1.05/(light+0.05) >= (light+0.05)/0.0741 ? '#fff' : '#10302c';
+  }
+  return inks[color];
+}
+
+function drawMembership() {
+  const start=Math.max(1816,state.start), end=state.end, left=49, right=width-12;
+  byId('membership').hidden=snapshot() || end<=start;
+  if (byId('membership').hidden) return;
+  const plot=byId('statePlot'), pen=plot.getContext('2d');
+  plot.width=width*ratio; plot.height=132*ratio; pen.scale(ratio,ratio);
+  const series=Object.keys(counts).map(Number).filter(year=>year>=start && year<=end);
+  const low=Math.min(...series.map(year=>counts[year]));
+  const high=Math.max(...series.map(year=>counts[year]));
+  const project=year=>right-(right-left)*timeDistance(year)/timeDistance(start);
+  const level=year=>100-84*(counts[year]-low)/Math.max(1,high-low);
+  pen.font=`13px ${sans}`; pen.fillStyle='#375854';
+  pen.fillText(low,10,104);
+  if (high>low) pen.fillText(high,10,20);
+  pen.fillText(start,left,124); pen.textAlign='right'; pen.fillText(end,right,124);
+  pen.beginPath(); pen.moveTo(left,level(start));
+  for (const year of series.slice(1)) {
+    pen.lineTo(project(year),level(year-1)); pen.lineTo(project(year),level(year));
+  }
+  pen.strokeStyle='#00685e'; pen.lineWidth=2; pen.stroke();
+  pen.lineTo(right,108); pen.lineTo(left,108); pen.closePath();
+  pen.fillStyle='#008c761a'; pen.fill();
+  const summary=`${counts[start]} in ${start} → ${counts[end]} in ${end}`;
+  plot.setAttribute('aria-label',`Worldwide state membership: ${summary}`);
+  byId('stateValue').textContent=summary;
+  plot.onpointermove=event=>{
+    const year=series.reduce((best,year)=>Math.abs(project(year)-event.offsetX)<Math.abs(project(best)-event.offsetX)?year:best);
+    byId('stateValue').textContent=`${year} · ${counts[year]} states`;
+  };
+  plot.onpointerleave=()=>{byId('stateValue').textContent=summary;};
+}
+
+function empty(message, label, action) {
+  byId('emptyText').textContent=message; byId('emptyAction').textContent=label;
+  byId('emptyAction').onclick=action; byId('empty').hidden=false;
+}
+function draw() {
+  try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch {}
+  byId('empty').hidden=true;
+  visible = Object.keys(data()).filter(key => !hiddenKeys().includes(key));
+  byId('count').textContent = `${visible.length} / ${Object.keys(data()).length}`;
+  byId('period').textContent = snapshot() ? yearText(state.year) : `${yearText(state.start)} – ${yearText(state.end)}`;
+  byId('windowSize').textContent = state.radius ? `${state.radius*2*step} yr` : 'Off';
+  logOffset = 50*10**((50-state.focus)/40);
+  byId('focusControl').hidden=state.axis!=='log';
+  byId('focusValue').textContent=state.focus;
+  byId('tip').hidden=true;
+  measure();
+  ratio = exportLength ? (Math.max(width,height)*2<=32000 ? 2 : 1) : devicePixelRatio || 1;
+  canvas.width=width*ratio; canvas.height=height*ratio;
+  overlay.width=canvas.width; overlay.height=canvas.height;
+  ctx.scale(ratio,ratio); ctx.fillStyle='#fafbf8'; ctx.fillRect(0,0,width,height);
+  hitRows=[]; plotColumns=[]; hovered=null;
+  byId('zoomValue').textContent=`${Number(state.zoom.toPrecision(3))}×`;
+  if (!exportLength) drawMembership();
+  const axisLabel = !snapshot() && state.axis==='log' ? ' · Log time' : '';
+  const heading = `${state.people?'Population':'Territory'} · ${unit()}${axisLabel}`;
+  canvas.setAttribute('aria-label',heading+' · '+byId('period').textContent);
+  text(heading,10,22,'left','bold 13px sans-serif');
+  if (width>480 || snapshot()) text(byId('period').textContent,width-12,22,'right');
+  if (!visible.length) return empty(`No ${state.modern ? 'countries' : 'civilizations'} selected`,'Show all',()=>select(Object.keys(data())));
+  if (snapshot()) drawPopulation(); else drawArea();
+}
+function matches() {
+  const query=byId('search').value.trim().toLowerCase();
+  return Object.keys(data()).filter(key => `${nameOf(key)} ${data()[key][0]} ${key}`.toLowerCase().includes(query));
+}
+function select(only) {
+  state[selectionKey()]=Object.keys(data()).filter(key => !only.includes(key));
+  list(); draw();
+}
+function list() {
+  const groups=groupMap();
+  const selected=Object.keys(data()).filter(key=>!hiddenKeys().includes(key));
+  const group=groups[selected[0]];
+  byId('region').value=group && selected.every(key=>groups[key]===group) &&
+    selected.length===Object.keys(data()).filter(key=>groups[key]===group).length ? group : '';
+  const container=byId('list'); container.replaceChildren();
+  for (const key of matches().sort((one,two)=>nameOf(one).localeCompare(nameOf(two)))) {
+    const entry=document.createElement('div'), check=document.createElement('input');
+    const color=document.createElement('span'), label=document.createElement('input'), solo=document.createElement('button');
+    entry.className='entry'; color.style.background=colorOf(key);
+    check.type='checkbox'; check.checked=!hiddenKeys().includes(key); check.setAttribute('aria-label',`Show ${nameOf(key)}`);
+    check.onchange=()=>{
+      const excluded=hiddenKeys();
+      if (check.checked) excluded.splice(excluded.indexOf(key),1); else excluded.push(key);
+      byId('region').value='';
+      draw();
+    };
+    label.type='text'; label.value=nameOf(key); label.title=`${nameOf(key)} · click to rename`;
+    label.setAttribute('aria-label',`Rename ${data()[key][0]}`); label.maxLength=60;
+    label.onchange=()=>{
+      if (label.value.trim()) state.aliases[key]=label.value.trim(); else delete state.aliases[key];
+      label.value=nameOf(key); draw();
+    };
+    solo.textContent='Solo'; solo.onclick=()=>select([key]);
+    entry.append(check,color,label,solo); container.append(entry);
+  }
+  if (!container.children.length) container.textContent='No matches';
+}
+function render() {
+  years=state.modern ? modernYears : historyYears;
+  first=years[0]; step=years[1]-first;
+  byId('dataset').value=state.combined ? 'combined' : state.modern ? 'modern' : 'history';
+  byId('listTitle').textContent=state.modern ? 'Country series' : 'Civilizations';
+  byId('search').placeholder=state.modern ? 'Search countries' : 'Search civilizations';
+  byId('search').setAttribute('aria-label',byId('search').placeholder);
+  const groups=groupMap();
+  const available=[...new Set(Object.keys(data()).map(key=>groups[key]))].sort();
+  byId('region').replaceChildren(new Option('Select region',''),new Option('All regions','*'),
+    ...available.map(group=>new Option(group,group)));
+  byId('region').hidden=snapshot();
+  byId('region').onchange=event=>{
+    const region=event.target.value;
+    if (!region) return;
+    byId('search').value='';
+    select(Object.keys(data()).filter(key=>region==='*' || groups[key]===region));
+  };
+  byId('focus').value=state.focus;
+  byId('smooth').max=state.modern ? 10 : 50;
+  for (const option of byId('era').options) {
+    option.hidden=state.modern && Number(option.value.split(',')[0])<first && !!option.value;
+  }
+  byId('land').setAttribute('aria-pressed',!state.people);
+  byId('people').setAttribute('aria-pressed',state.people);
+  byId('time').hidden=snapshot(); byId('snapshots').hidden=!snapshot();
+  byId('orientation').hidden=snapshot(); byId('zoomControls').hidden=snapshot();
+  byId('orientation').value=state.vertical ? 'vertical' : 'horizontal';
+  byId('source').hidden=!state.modern && !state.combined && !snapshot();
+  byId('source').textContent=snapshot() ? 'Population estimates & references' : 'World Bank · World Development Indicators';
+  byId('source').href=snapshot() ? `https://en.wikipedia.org/wiki/List_of_countries_by_population_in_${state.year}` : `https://data.worldbank.org/indicator/${state.people?'SP.POP.TOTL':'AG.SRF.TOTL.K2'}`;
+  byId('note').textContent=state.combined ? 'Modelled territory · Historical estimates blend into smoothed modern country areas over 1960–1980. Transitions are approximate, not exact border dates.' : state.modern ? (state.people ? 'Annual population estimates grouped by selected political transitions. German population combined before 1990.' : 'Estimated territories · Fixed modern area weights regrouped at selected political transitions, not exact historical borders.') : snapshot() ? 'Selected polities only. Bars and shares use midpoints of reported ranges. Shares are not world population shares.' :
+    'Modelled territory · Two-year samples · Negative years are BCE. Shares use the selected total, including any territorial overlap.';
+  for (const button of byId('snapshots').children) button.setAttribute('aria-pressed',Number(button.textContent)===state.year);
+  byId('names').checked=state.names; byId('scale').value=state.scale;
+  byId('axis').value=state.axis;
+  byId('smooth').value=state.radius; byId('start').value=state.start; byId('end').value=state.end;
+  byId('search').value=''; list(); draw();
+}
+function range(start,end) {
+  start=Math.max(first,Math.round(start)); end=Math.min(last,Math.round(end));
+  if (end-start>=2) {state.start=start; state.end=end; state.zoom=1; frameBox.scrollTo(0,0);}
+  byId('start').value=state.start; byId('end').value=state.end;
+  draw();
+}
+for (const year of Object.keys(population)) {
+  const button=document.createElement('button'); button.textContent=year;
+  button.onclick=()=>{state.year=Number(year); state.omitted=[]; render();};
+  byId('snapshots').append(button);
+}
+byId('people').onclick=()=>{
+  if (state.combined) {
+    state.combined=false; state.modern=true; state.start=boundary; state.end=last; state.radius=0;
+  }
+  state.people=true; render();
+};
+byId('dataset').onchange=event=>{
+  state.combined=event.target.value==='combined';
+  if (state.combined) state.people=false;
+  state.modern=event.target.value==='modern';
+  state.start=state.modern ? modernYears[0] : historyYears[0];
+  state.end=last; state.radius=0; render();
+};
+byId('focus').oninput=event=>{state.focus=Number(event.target.value); schedule();};
+byId('land').onclick=()=>{state.people=false; render();};
+byId('scale').onchange=event=>{state.scale=event.target.value; draw();};
+byId('axis').onchange=event=>{state.axis=event.target.value; draw();};
+byId('names').onchange=event=>{state.names=event.target.checked; draw();};
+byId('smooth').oninput=event=>{state.radius=Number(event.target.value); schedule();};
+byId('start').onchange=byId('end').onchange=()=>range(byId('start').valueAsNumber,byId('end').valueAsNumber);
+byId('era').onchange=event=>{
+  const period=event.target.value;
+  if (period==='all') range(first,last); else range(...period.split(',').map(Number));
+  event.target.value='';
+};
+byId('search').oninput=list;
+byId('all').onclick=()=>select(Object.keys(data())); byId('none').onclick=()=>select([]);
+byId('matches').onclick=()=>select(matches());
+byId('reset').onclick=()=>{state=defaults(); frameBox.scrollTo(0,0); render();};
+byId('orientation').onchange=event=>{state.vertical=event.target.value==='vertical'; frameBox.scrollTo(0,0); draw();};
+byId('zoomIn').onclick=()=>zoomAt(2);
+byId('zoomOut').onclick=()=>zoomAt(0.5);
+byId('zoomFit').onclick=()=>{state.zoom=1; frameBox.scrollTo(0,0); draw();};
+frameBox.addEventListener('wheel',event=>{
+  if (!(event.ctrlKey || event.metaKey) || snapshot()) return;
+  event.preventDefault();
+  const box=canvas.getBoundingClientRect();
+  const [along]=fromScreen(event.clientX-box.left,event.clientY-box.top);
+  zoomAt(Math.exp(-event.deltaY*0.002),Math.min(right,Math.max(left,along)));
+},{passive:false});
+frameBox.onscroll=schedule;
+function download(length) {
+  const link=document.createElement('a');
+  link.download=`${state.people?'population':'territory'}-${snapshot()?state.year:state.start+'-'+state.end}${snapshot()?'':`-${length}px`}.png`;
+  exportLength=length; draw();
+  link.href=canvas.toDataURL(); link.click();
+  exportLength=0; draw();
+}
+byId('export').onclick=()=>{
+  if (snapshot()) return download(1);
+  byId('exportLength').value=Math.round(total);
+  byId('exportHint').textContent=`Length of the time axis. The current zoom is ${Math.round(total)} px; up to 30000.`;
+  byId('exportPanel').showPopover();
+};
+byId('exportGo').onclick=()=>{
+  const length=byId('exportLength').valueAsNumber;
+  download(Math.round(Math.min(30000,Math.max(200,Number.isFinite(length) ? length : total))));
+  byId('exportPanel').hidePopover();
+};
+const point = event => {
+  const [along,across]=fromScreen(event.offsetX,event.offsetY);
+  return {along:Math.min(right,Math.max(left,along)),across,inside:along>=left && along<=right};
+};
+canvas.onpointerdown=event=>{
+  if (snapshot() || event.button!==0) return;
+  drag=point(event).along; canvas.setPointerCapture(event.pointerId); byId('tip').hidden=true; highlight(null);
+};
+canvas.onpointermove=event=>{
+  const {along,across,inside}=point(event), tip=byId('tip');
+  if (drag!=null) {
+    const brush=byId('brush'), from=Math.min(along,drag)+'px', size=Math.abs(along-drag)+'px';
+    brush.hidden=false;
+    Object.assign(brush.style,isVertical
+      ? {left:gutter+'px',right:'12px',width:'auto',top:from,height:size,bottom:'auto'}
+      : {left:from,width:size,right:'auto',top:'0',height:'auto',bottom:'28px'});
+    return;
+  }
+  tip.hidden=true;
+  let row, message;
+  if (snapshot()) {
+    row=hitRows.find(item=>Math.abs(item.center-event.offsetY)<22);
+    if (row) {
+      const estimate=row.low===row.high ? row.low : `${row.low}–${row.high}`;
+      message=`${nameOf(row.key)} · ${row.amount}\n${estimate} million people`;
+    }
+  } else if (across<=bottom && inside && plotColumns.length) {
+    const after=plotColumns.findIndex(column=>column.x>along);
+    const before=after<0 ? plotColumns.length-1 : Math.max(0,after-1);
+    const index=state.modern && !state.radius || after<=0 ||
+      along-plotColumns[before].x<=plotColumns[after].x-along ? before : after;
+    row=hitRows.find(item=>across>=item.edge[index] && item.values[index]>0);
+    if (row) message=`${yearText(plotColumns[index].year)} · ${nameOf(row.key)}\n${format(row.values[index])} ${unit()}`;
+  }
+  highlight(row?.key ?? null);
+  if (!row) return;
+  tip.textContent=message;
+  tip.hidden=false; tip.style.left=Math.max(0,Math.min(width-tip.offsetWidth,event.offsetX+12))+'px';
+  tip.style.top=Math.max(0,event.offsetY-tip.offsetHeight-10)+'px';
+};
+canvas.onpointerleave=()=>{
+  byId('tip').hidden=true;
+  highlight(null);
+};
+canvas.onpointercancel=()=>{drag=null; byId('brush').hidden=true;};
+canvas.onpointerup=event=>{
+  if (drag==null) return;
+  const end=point(event).along;
+  if (Math.abs(end-drag)>5) range(timeAt(Math.min(drag,end)),timeAt(Math.max(drag,end)));
+  canvas.onpointercancel();
+};
+render();
+document.fonts.load(`13px 'Source Sans 3'`).then(schedule);
+new ResizeObserver(schedule).observe(frameBox);
+</script>
+</html>

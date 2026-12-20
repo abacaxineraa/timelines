@@ -22,7 +22,7 @@
           default = pkgs.mkShell {
             venvDir = ".venv";            
             packages = with pkgs; [ python312 poetry ] ++
-                                  (with pkgs.python311Packages; [
+                                  (with pkgs.python312Packages; [
                                     python-lsp-server
                                     pip
                                     venvShellHook
