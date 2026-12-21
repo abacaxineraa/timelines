@@ -69,7 +69,15 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
       <option value="modern">Modern countries · 1960–2024</option>
     </select>
     <nav><button id="land">Territory</button><button id="people">Population</button></nav>
-    <div class="row"><button id="reset" class="quiet">Reset view</button><button id="export">Export PNG</button></div>
+    <div class="row">
+      <label>Palette
+        <select id="palette" aria-label="Palette">
+          <option value="default">Original</option>
+          <option value="provided">Provided palette</option>
+        </select>
+      </label>
+      <button id="reset" class="quiet">Reset view</button><button id="export">Export PNG</button>
+    </div>
     <div id="exportPanel" popover>
       <label>Image length <input type="number" id="exportLength" min="200" max="30000" step="100"> px</label>
       <small id="exportHint"></small>
@@ -206,21 +214,66 @@ for (const groups of [historyGroups,regions]) {
     });
   });
 }
-const combinedColors={...colors};
-const siblings={};
-for (const key of Object.keys(countryAreas)) {
-  const parent=lineage(key), index=siblings[parent] || 0;
-  siblings[parent]=index+1;
-  combinedColors[key]=index===0 || ['RUS','DEU','CHN','IND','AUS'].includes(key)
-    ? colors[parent] : `hsl(from ${colors[parent]} calc(h + ${index*17%54-27}) s ${32+index*19%39})`;
+const providedPalette=['#df6438','#507e50','#829c99','#e2cc67','#df9b92'];
+function hslOf(hex) {
+  if (hex.startsWith('hsl(')) {
+    const [,hue,saturation,light]=hex.match(/hsl\(([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\)/);
+    return [Number(hue),Number(saturation),Number(light)];
+  }
+  const [r,g,b]=hex.slice(1).match(/../g).map(channel=>parseInt(channel,16)/255);
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), delta=max-min;
+  const light=(max+min)/2;
+  const saturation=delta ? delta/(1-Math.abs(2*light-1)) : 0;
+  let hue=0;
+  if (delta) {
+    if (max===r) hue=((g-b)/delta)%6;
+    else if (max===g) hue=(b-r)/delta+2;
+    else hue=(r-g)/delta+4;
+    hue=(hue*60+360)%360;
+  }
+  return [hue,saturation*100,light*100];
 }
-const colorOf=key=>state.combined ? combinedColors[key] : colors[key];
+function relatedShade(color,index) {
+  const [hue,saturation,light]=hslOf(color);
+  const spread=index*0.618%1;
+  const shade=Math.max(24,Math.min(82,light+(spread-0.5)*36));
+  return `hsl(${hue} ${saturation}% ${shade}%)`;
+}
+const providedColors={};
+for (const groups of [historyGroups,regions]) {
+  const families=[...new Set(Object.values(groups))].sort();
+  const members={};
+  for (const [key,group] of Object.entries(groups)) (members[group] ??= []).push(key);
+  families.forEach((group,family)=>{
+    const anchor=providedPalette[family%providedPalette.length];
+    members[group].forEach((key,index)=>{
+      providedColors[key]=index===0 ? anchor : relatedShade(anchor,index);
+    });
+  });
+}
+function combinedColorMap(baseColors,preserveHue=false) {
+  const combined={...baseColors}, siblings={};
+  for (const key of Object.keys(countryAreas)) {
+    const parent=lineage(key), index=siblings[parent] || 0;
+    siblings[parent]=index+1;
+    combined[key]=index===0 || ['RUS','DEU','CHN','IND','AUS'].includes(key)
+      ? baseColors[parent] : preserveHue && baseColors[parent] ? relatedShade(baseColors[parent],index)
+        : `hsl(from ${baseColors[parent]} calc(h + ${index*17%54-27}) s ${32+index*19%39})`;
+  }
+  return combined;
+}
+const combinedColors={default:combinedColorMap(colors),provided:combinedColorMap(providedColors,true)};
+const colorOf=key=>{
+  const palette=state.palette==='provided' ? 'provided' : 'default';
+  return state.combined ? combinedColors[palette][key] : (palette==='provided' ? providedColors : colors)[key];
+};
 const defaults = () => ({people:false, modern:false, combined:false, focus:50, modernExcluded:[], combinedExcluded:[],
-  year:1700, start:historyYears[0], end:last, radius:0, vertical:false, zoom:1,
+  year:1700, start:historyYears[0], end:last, radius:0, vertical:false, zoom:1, palette:'default',
   names:true, scale:'amount', axis:'linear', aliases:{}, excluded:[], omitted:[]});
 let state = defaults();
 const storageKey = 'civilizations.atlas.v1';
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))); } catch {}
+state.palette=state.palette==='provided' ? 'provided' : 'default';
 if (state.combinedExcluded.some(key=>key in continuedKeys)) {
   state.combinedExcluded=state.combinedExcluded.filter(key=>key in combinedAreas &&
     (!continuations[key] || state.combinedExcluded.includes(continuations[key])));
@@ -343,7 +396,7 @@ function drawPopulation() {
     if (state.names) text(nameOf(key),12,center-7,'left','bold 14px sans-serif',space);
     ctx.fillStyle='#e5ede9'; ctx.fillRect(12,center,right-12,15);
     const path = new Path2D(); path.rect(12,center,value/maximum*(right-12),15);
-    ctx.fillStyle=colors[key]; ctx.fill(path);
+    ctx.fillStyle=colorOf(key); ctx.fill(path);
     hitRows.push({key,center,amount,low,high,path});
   });
 }
@@ -632,6 +685,7 @@ function render() {
   }
   byId('land').setAttribute('aria-pressed',!state.people);
   byId('people').setAttribute('aria-pressed',state.people);
+  byId('palette').value=state.palette;
   byId('time').hidden=snapshot(); byId('snapshots').hidden=!snapshot();
   byId('orientation').hidden=snapshot(); byId('zoomControls').hidden=snapshot();
   byId('orientation').value=state.vertical ? 'vertical' : 'horizontal';
@@ -686,6 +740,10 @@ byId('search').oninput=list;
 byId('all').onclick=()=>select(Object.keys(data())); byId('none').onclick=()=>select([]);
 byId('matches').onclick=()=>select(matches());
 byId('reset').onclick=()=>{state=defaults(); frameBox.scrollTo(0,0); render();};
+byId('palette').onchange=event=>{
+  state.palette=event.target.value==='provided' ? 'provided' : 'default';
+  list(); draw();
+};
 byId('orientation').onchange=event=>{state.vertical=event.target.value==='vertical'; frameBox.scrollTo(0,0); draw();};
 byId('zoomIn').onclick=()=>zoomAt(2);
 byId('zoomOut').onclick=()=>zoomAt(0.5);

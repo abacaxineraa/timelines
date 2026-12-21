@@ -8,6 +8,8 @@ Choose **Linear** for equal spacing per year or **Log · recent focus** to expan
 
 Drag across a timeline to zoom, or set year bounds (negative for BCE). Smoothing is a centered moving average clipped at dataset ends, not zoom boundaries. Edit names in the list, clear a name to restore it, or reset the view to clear saved settings. Preferences stay in browser storage when available.
 
+Choose **Original** or **Provided palette** to recolor the chart and its PNG exports. The provided palette uses the supplied five colors as group anchors, with related shades for members within each group. Your selection is saved with the other browser preferences.
+
 ### Modern countries
 
 **History + modern countries** switches from the original territory model to the country reconstruction in 1960. The divider marks a change in coverage, not an event. Both sides use two-year samples; smoothing never crosses the divider. Related colors and stack positions help visually match regions, not establish political descent. Select **Modern countries** for annual resolution from 1960 through 2024, or switch from the combined view to **Population** for the annual demographic chart.
