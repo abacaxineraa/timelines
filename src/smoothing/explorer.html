@@ -54,6 +54,12 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
 .entry button{font-size:12px;padding:3px 6px;border-color:transparent;background:transparent;color:var(--accent)}
 @media(hover:hover){.entry button{opacity:0}.entry:hover button,.entry:focus-within button{opacity:1}}
 .entry span{width:10px;height:18px;flex:none;border-radius:2px}
+#eventControls{display:grid;gap:8px}
+#eventList{max-height:32vh;overflow:auto;padding-left:22px;margin:6px 0}
+#eventList li{border-top:1px solid var(--line);padding:7px 2px}
+#eventList button{padding:2px;border:0;background:transparent;color:var(--accent);text-align:left}
+#eventList small{display:block}
+#eventDetails summary{cursor:pointer}
 [hidden]{display:none!important}
 @media(max-width:1100px){header{grid-template-columns:auto auto 1fr}header h1{grid-column:1/-1}header>.row{justify-self:end}}
 @media(max-width:940px){section{grid-template-columns:minmax(0,1fr)}aside{border:0;padding:0}main{padding:14px}h1{font-size:1.8rem}#frame{height:420px}}
@@ -140,12 +146,30 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
       <input type="search" id="search" placeholder="Search civilizations" aria-label="Search civilizations">
       <div class="row"><button id="all">Select all</button><button id="none">Clear</button><button id="matches" class="quiet">Only matches</button></div>
       <div id="list"></div>
+      <div id="eventControls" class="controls" hidden>
+        <h2>Historical events</h2>
+        <div class="row">
+          <label><input id="eventsRegional" type="checkbox">Regional</label>
+          <label><input id="eventsWars" type="checkbox">Wars &amp; battles</label>
+          <label><input id="eventsOther" type="checkbox">Other</label>
+        </div>
+        <label>Event text
+          <select id="eventTextOrientation" aria-label="Event text orientation">
+            <option value="horizontal">Horizontal</option>
+            <option value="vertical">Vertical</option>
+          </select>
+        </label>
+        <details id="eventDetails">
+          <summary>Events in the selected range <small id="eventCount"></small></summary>
+          <ul id="eventList"></ul>
+        </details>
+      </div>
     </aside>
   </section>
 </main>
 <script>
 'use strict';
-const [historyYears, territory, population, historyGroups, modernYears, countryAreas, countryPeople, regions, counts] = /*DATA*/;
+const [historyYears, territory, population, historyGroups, modernYears, countryAreas, countryPeople, regions, counts, atlas] = /*DATA*/;
 const byId = id => document.getElementById(id);
 const canvas = byId('plot'), ctx = canvas.getContext('2d');
 let years=historyYears, first=years[0], step=2;
@@ -269,11 +293,18 @@ const colorOf=key=>{
 };
 const defaults = () => ({people:false, modern:false, combined:false, focus:50, modernExcluded:[], combinedExcluded:[],
   year:1700, start:historyYears[0], end:last, radius:0, vertical:false, zoom:1, palette:'default',
-  names:true, scale:'amount', axis:'linear', aliases:{}, excluded:[], omitted:[]});
+  names:true, scale:'amount', axis:'linear', aliases:{}, excluded:[], omitted:[],
+  eventLayers:{regional:false,warsAndBattles:false,other:false}, eventTextOrientation:'horizontal'});
 let state = defaults();
 const storageKey = 'civilizations.atlas.v1';
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))); } catch {}
 state.palette=state.palette==='provided' ? 'provided' : 'default';
+state.eventLayers={
+  regional:state.eventLayers?.regional===true,
+  warsAndBattles:state.eventLayers?.warsAndBattles===true || state.eventLayers?.wars_and_battles===true,
+  other:state.eventLayers?.other===true,
+};
+state.eventTextOrientation=state.eventTextOrientation==='vertical' ? 'vertical' : 'horizontal';
 if (state.combinedExcluded.some(key=>key in continuedKeys)) {
   state.combinedExcluded=state.combinedExcluded.filter(key=>key in combinedAreas &&
     (!continuations[key] || state.combinedExcluded.includes(continuations[key])));
@@ -283,6 +314,13 @@ const data = () => state.combined ? combinedAreas : state.modern ? (state.people
   : (state.people ? population[state.year] : territory);
 const groupMap = () => state.combined ? combinedGroups : state.modern ? regions : historyGroups;
 const nameOf = key => state.aliases[key] || data()[key][0];
+function namesAt(lineageId, year, baseLabel) {
+  if (state.aliases[lineageId]) return [state.aliases[lineageId]];
+  const active = [...new Set(atlas.periodNames
+    .filter(period => period.lineageId===lineageId && period.startYear<=year && year<period.endYear)
+    .map(period => period.label))].sort((one,two) => one.localeCompare(two));
+  return active.length ? active : [baseLabel];
+}
 const selectionKey = () => state.combined ? 'combinedExcluded' : state.modern ? 'modernExcluded' : state.people ? 'omitted' : 'excluded';
 const hiddenKeys = () => state[selectionKey()];
 const yearText = year => `${Math.abs(year)}${year < 0 ? ' BCE' : year > 0 ? ' CE' : ''}`;
@@ -290,6 +328,7 @@ const percent = () => state.scale === 'share';
 const unit = () => percent() ? '% of selection' : state.people ? 'Million people' : 'Million km²';
 const format = value => Number(value.toPrecision(4)).toLocaleString('en-US',{maximumFractionDigits:4});
 let width, height, right, bottom, visible, hitRows, drag, hovered=null, plotColumns=[], ratio=1, exportLength=0, frame=0;
+let eventListSignature='';
 let left=49, topY=45, total=1, offset=0, isVertical=false;
 const gutter=64, frameBox=byId('frame'), track=byId('track'), stage=byId('stage');
 const overlay = byId('overlay'), octx = overlay.getContext('2d');
@@ -478,12 +517,26 @@ function drawArea() {
   }
   let base = columns.map(() => bottom);
   const labels = [];
+  const eventLayersActive = !state.modern && !state.combined && Object.values(state.eventLayers).some(Boolean);
+  const groupBands = new Map();
   ctx.save(); ctx.beginPath(); ctx.rect(left,topY,right-left,bottom-topY); ctx.clip();
   for (const {key,values} of layers) {
     const edge = values.map((value,index) => {
       if (percent()) values[index] = totals[index] ? 100*value/totals[index] : 0;
       return base[index] + yValue(values[index])-bottom;
     });
+    const group=historyGroups[key];
+    if (eventLayersActive && group) {
+      let band=groupBands.get(group);
+      if (!band) {
+        band={top:Array(columns.length).fill(Infinity),floor:Array(columns.length).fill(-Infinity)};
+        groupBands.set(group,band);
+      }
+      for (let index=0; index<columns.length; index++) {
+        band.top[index]=Math.min(band.top[index],edge[index]);
+        band.floor[index]=Math.max(band.floor[index],base[index]);
+      }
+    }
     const path = new Path2D();
     edge.forEach((vertical,index) => {
       if (steppedAt(index)) path.lineTo(positions[index],edge[index-1]);
@@ -494,13 +547,14 @@ function drawArea() {
       if (steppedAt(index)) path.lineTo(positions[index],base[index-1]);
     }
     path.closePath(); ctx.fillStyle=colorOf(key); ctx.fill(path);
-    const label = state.names ? labelSpot(edge,base,positions,nameOf(key)) : null;
-    if (label) labels.push({key,...label});
-    hitRows.push({key,values,edge,path,label});
+    const rowLabels=state.names ? lineageLabelSpots(key,edge,base,positions) : [];
+    for (const label of rowLabels) labels.push({key,...label});
+    hitRows.push({key,values,edge,path,label:rowLabels[0] ? {key,...rowLabels[0]} : null});
     base=edge;
   }
   ctx.restore();
   for (const label of labels) drawLabel(ctx,label,inkOn(colorOf(label.key)));
+  if (eventLayersActive) drawEvents(groupBands,plotColumns,labels);
 }
 
 function drawLabel(pen, {x,y,size,lines,vertical}, color) {
@@ -546,6 +600,179 @@ function bandWindow(top, floor, positions, span, need) {
       best = {room,x:(positions[lower]+positions[upper])/2,y:(floor[floors[0]]+top[tops[0]])/2};
   }
   return best;
+}
+function lineageLabelSpots(key, top, floor, positions) {
+  const baseLabel=nameOf(key);
+  const periods=atlas.periodNames.filter(period => period.lineageId===key);
+  if (!periods.length || state.aliases[key] || state.modern || state.combined) {
+    const spot=labelSpot(top,floor,positions,baseLabel);
+    return spot ? [spot] : [];
+  }
+  const spots=[];
+  let segmentStart=-1, segmentLabel='';
+  const flush=end=>{
+    if (segmentStart<0) return;
+    const spot=labelSpot(
+      top.slice(segmentStart,end),floor.slice(segmentStart,end),
+      positions.slice(segmentStart,end),segmentLabel
+    );
+    if (spot) spots.push({...spot,label:segmentLabel});
+  };
+  for (let index=0; index<plotColumns.length; index++) {
+    const year=plotColumns[index].year;
+    const hasPeriod=periods.some(period => period.startYear<=year && year<period.endYear);
+    const activeLabel=hasPeriod ? namesAt(key,year,baseLabel).join(' · ') : '';
+    if (activeLabel===segmentLabel) continue;
+    flush(index);
+    segmentStart=activeLabel ? index : -1;
+    segmentLabel=activeLabel;
+  }
+  flush(plotColumns.length);
+  return spots;
+}
+const eventFont=`'Roboto Condensed','Arial Narrow','DejaVu Sans Condensed',${sans}`;
+function enabledEvents() {
+  if (state.people || state.modern || state.combined || snapshot()) return [];
+  return atlas.events
+    .filter(event => state.eventLayers[event.layer==='wars_and_battles' ? 'warsAndBattles' : event.layer] &&
+      event.startYear<=state.end && event.endYear>=state.start)
+    .sort((one,two) => one.startYear-two.startYear || one.label.localeCompare(two.label));
+}
+function labelRect(label, screenVertical=label.vertical!==isVertical, fontFamily=sans) {
+  ctx.font=`600 ${label.size}px ${fontFamily}`;
+  const textWidth=Math.max(...label.lines.map(line => ctx.measureText(line).width));
+  const textHeight=label.lines.length*(label.size+2);
+  const width=screenVertical ? textHeight : textWidth;
+  const height=screenVertical ? textWidth : textHeight;
+  const [x,y]=toScreen(label.x,label.y);
+  return {left:x-width/2-2,right:x+width/2+2,top:y-height/2-2,bottom:y+height/2+2};
+}
+function overlaps(one,two) {
+  return one.left<two.right && one.right>two.left && one.top<two.bottom && one.bottom>two.top;
+}
+function eventBandWindow(band,positions,index,span,need) {
+  const center=positions[index], half=span/2+2;
+  if (center-half<left || center+half>right) return null;
+  let lower=index, upper=index;
+  while (lower>0 && positions[lower-1]>=center-half) lower--;
+  while (upper<positions.length-1 && positions[upper+1]<=center+half) upper++;
+  if (lower>0) lower--;
+  if (upper<positions.length-1) upper++;
+  let safeTop=-Infinity, safeFloor=Infinity;
+  for (let column=lower; column<=upper; column++) {
+    safeTop=Math.max(safeTop,band.top[column]);
+    safeFloor=Math.min(safeFloor,band.floor[column]);
+  }
+  safeTop+=2; safeFloor-=2;
+  return safeFloor-safeTop>=need ? {x:center,top:safeTop,floor:safeFloor} : null;
+}
+function drawEventLabel(label) {
+  const [x,y]=toScreen(label.x,label.y);
+  ctx.save(); ctx.setTransform(ratio,0,0,ratio,0,0); ctx.translate(x,y);
+  if (label.screenVertical) ctx.rotate(-Math.PI/2);
+  ctx.font=`600 ${label.size}px ${eventFont}`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  const textWidth=Math.max(...label.lines.map(line => ctx.measureText(line).width));
+  const textHeight=label.lines.length*(label.size+2);
+  ctx.fillStyle='rgba(250,246,233,.9)';
+  ctx.fillRect(-textWidth/2-3,-textHeight/2-2,textWidth+6,textHeight+4);
+  ctx.fillStyle='#163b37';
+  label.lines.forEach((line,index) =>
+    ctx.fillText(line,0,(index-(label.lines.length-1)/2)*(label.size+2)));
+  ctx.restore();
+}
+function drawEvents(groupBands,columns,areaLabels) {
+  const events=enabledEvents(), statuses=new Map();
+  const occupied=areaLabels.map(label => labelRect(label));
+  const groupKeys=Object.keys(historyGroups);
+  for (const event of events) {
+    if (event.regionGroup==='global') {
+      statuses.set(event.id,'Global or unspecified; listed only');
+      continue;
+    }
+    const band=groupBands.get(event.regionGroup);
+    if (!band || !columns.length) {
+      statuses.set(event.id,'Region is not visible');
+      continue;
+    }
+    const year=Math.max(state.start,Math.min(state.end,(event.startYear+event.endYear)/2));
+    const targetX=xYear(year);
+    if (targetX<left || targetX>right) {
+      statuses.set(event.id,'Outside the current chart view');
+      continue;
+    }
+    let nearest=0;
+    for (let index=1; index<columns.length; index++)
+      if (Math.abs(columns[index].x-targetX)<Math.abs(columns[nearest].x-targetX)) nearest=index;
+    const words=event.label.split(/\s+/), middle=Math.ceil(words.length/2);
+    const variants=[event.label];
+    if (words.length>1) variants.push(`${words.slice(0,middle).join(' ')}\n${words.slice(middle).join(' ')}`);
+    const screenVertical=state.eventTextOrientation==='vertical';
+    const colorKey=groupKeys.find(key => historyGroups[key]===event.regionGroup);
+    let placed=false;
+    for (const size of [10,9,8]) {
+      for (const variant of variants) {
+        const lines=variant.split('\n');
+        ctx.font=`600 ${size}px ${eventFont}`;
+        const textWidth=Math.max(...lines.map(line => ctx.measureText(line).width))+6;
+        const textHeight=lines.length*(size+2)+4;
+        const along=screenVertical===isVertical ? textWidth : textHeight;
+        const across=screenVertical===isVertical ? textHeight : textWidth;
+        const indexes=[nearest];
+        for (let offset=1; offset<=3; offset++) indexes.push(nearest-offset,nearest+offset);
+        for (const index of indexes) {
+          if (index<0 || index>=columns.length) continue;
+          const window=eventBandWindow(band,columns.map(column=>column.x),index,along,across);
+          if (!window) continue;
+          const middleY=(window.top+window.floor)/2;
+          const positionsY=[middleY,window.top+across/2+2,window.floor-across/2-2];
+          for (const y of positionsY) {
+            const label={x:window.x,y,size,lines,screenVertical,vertical:isVertical!==screenVertical};
+            const rect=labelRect(label,screenVertical,eventFont);
+            if (occupied.some(other => overlaps(rect,other))) continue;
+            drawEventLabel(label);
+            occupied.push(rect);
+            statuses.set(event.id,`Placed in ${event.regionGroup}`);
+            placed=true;
+            break;
+          }
+          if (placed) break;
+        }
+        if (placed) break;
+      }
+      if (placed) break;
+    }
+    if (!placed) statuses.set(event.id,'Crowded or too small to label; listed only');
+  }
+  updateEventList(statuses);
+}
+function updateEventList(statuses=new Map()) {
+  const events=enabledEvents();
+  const signature=JSON.stringify(events.map(event => [event.id,statuses.get(event.id)||'']));
+  if (signature===eventListSignature) return;
+  eventListSignature=signature;
+  const list=byId('eventList');
+  list.replaceChildren();
+  byId('eventCount').textContent=events.length ? ` · ${events.length}` : '';
+  if (!events.length) {
+    const item=document.createElement('li');
+    item.textContent='Turn on an event layer to see dated events and placement notes.';
+    list.append(item);
+    return;
+  }
+  for (const event of events) {
+    const item=document.createElement('li'), button=document.createElement('button');
+    const detail=document.createElement('small');
+    button.textContent=event.label;
+    button.setAttribute('aria-label',`Zoom to ${event.label}, ${yearText(event.startYear)} to ${yearText(event.endYear)}`);
+    button.title=`Source cells: ${event.sourceCells.join(', ')}`;
+    button.onclick=()=>{
+      const padding=Math.max(2,(event.endYear-event.startYear)*0.25);
+      range(Math.max(first,event.startYear-padding),Math.min(last,event.endYear+padding));
+    };
+    detail.textContent=`${yearText(event.startYear)}–${yearText(event.endYear)} · ${event.sourceSections.join(', ')} · ${statuses.get(event.id)||'Placement pending'}`;
+    item.append(button,detail); list.append(item);
+  }
 }
 const probe = document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 const inks = {};
@@ -620,7 +847,10 @@ function draw() {
   canvas.setAttribute('aria-label',heading+' · '+byId('period').textContent);
   text(heading,10,22,'left','bold 13px sans-serif');
   if (width>480 || snapshot()) text(byId('period').textContent,width-12,22,'right');
-  if (!visible.length) return empty(`No ${state.modern ? 'countries' : 'civilizations'} selected`,'Show all',()=>select(Object.keys(data())));
+  if (!visible.length) {
+    updateEventList();
+    return empty(`No ${state.modern ? 'countries' : 'civilizations'} selected`,'Show all',()=>select(Object.keys(data())));
+  }
   if (snapshot()) drawPopulation(); else drawArea();
 }
 function matches() {
@@ -689,6 +919,11 @@ function render() {
   byId('time').hidden=snapshot(); byId('snapshots').hidden=!snapshot();
   byId('orientation').hidden=snapshot(); byId('zoomControls').hidden=snapshot();
   byId('orientation').value=state.vertical ? 'vertical' : 'horizontal';
+  byId('eventControls').hidden=state.people || state.modern || state.combined;
+  byId('eventsRegional').checked=state.eventLayers.regional;
+  byId('eventsWars').checked=state.eventLayers.warsAndBattles;
+  byId('eventsOther').checked=state.eventLayers.other;
+  byId('eventTextOrientation').value=state.eventTextOrientation;
   byId('source').hidden=!state.modern && !state.combined && !snapshot();
   byId('source').textContent=snapshot() ? 'Population estimates & references' : 'World Bank · World Development Indicators';
   byId('source').href=snapshot() ? `https://en.wikipedia.org/wiki/List_of_countries_by_population_in_${state.year}` : `https://data.worldbank.org/indicator/${state.people?'SP.POP.TOTL':'AG.SRF.TOTL.K2'}`;
@@ -729,6 +964,12 @@ byId('land').onclick=()=>{state.people=false; render();};
 byId('scale').onchange=event=>{state.scale=event.target.value; draw();};
 byId('axis').onchange=event=>{state.axis=event.target.value; draw();};
 byId('names').onchange=event=>{state.names=event.target.checked; draw();};
+for (const [id,layer] of [['eventsRegional','regional'],['eventsWars','warsAndBattles'],['eventsOther','other']])
+  byId(id).onchange=event=>{state.eventLayers[layer]=event.target.checked; draw();};
+byId('eventTextOrientation').onchange=event=>{
+  state.eventTextOrientation=event.target.value==='vertical' ? 'vertical' : 'horizontal';
+  draw();
+};
 byId('smooth').oninput=event=>{state.radius=Number(event.target.value); schedule();};
 byId('start').onchange=byId('end').onchange=()=>range(byId('start').valueAsNumber,byId('end').valueAsNumber);
 byId('era').onchange=event=>{

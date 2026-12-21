@@ -5,6 +5,11 @@ import csv
 import json
 from pathlib import Path
 
+if __package__:
+    from .atlas_data import load_atlas_data
+else:
+    from atlas_data import load_atlas_data
+
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'data/csv_data'
@@ -62,15 +67,41 @@ def modern():
     return years, by_region(areas), by_region(people), groups, counts
 
 
-if __name__ == '__main__':
+def build_explorer(target: Path = ROOT / 'output/explorer.html') -> Path:
     years, series = territory()
     historical_groups = {row['id']: row['group'] for suffix in ('', '_extra')
                          for row in rows(DATA / f'lineages{suffix}.csv')}
-    payload = json.dumps([years, series, population(series), historical_groups, *modern()], separators=(',', ':'),
+    atlas = load_atlas_data(DATA)
+    atlas_payload = {
+        'events': [{
+            'id': event.id,
+            'layer': event.layer,
+            'label': event.label,
+            'startYear': event.start_year,
+            'endYear': event.end_year,
+            'regionGroup': event.region_group,
+            'sourceSections': event.source_sections,
+            'sourceCells': event.source_cells,
+        } for event in atlas.events],
+        'periodNames': [{
+            'lineageId': name.lineage_id,
+            'label': name.label,
+            'startYear': name.start_year,
+            'endYear': name.end_year,
+            'sourceCells': name.source_cells,
+        } for name in atlas.period_names],
+    }
+    payload = json.dumps([years, series, population(series), historical_groups, *modern(), atlas_payload],
+                         separators=(',', ':'),
                          allow_nan=False).replace('<', r'\u003c')
     template = Path(__file__).with_suffix('.html').read_text(encoding='utf-8')
     font = Path(__file__).with_name('fonts') / 'source-sans-3-latin-wght.woff2'
     template = template.replace('/*FONT*/', base64.b64encode(font.read_bytes()).decode('ascii'))
-    target = ROOT / 'output/explorer.html'
+    target = Path(target)
     target.write_text(template.replace('/*DATA*/', payload), encoding='utf-8')
+    return target
+
+
+if __name__ == '__main__':
+    target = build_explorer()
     print(target)
