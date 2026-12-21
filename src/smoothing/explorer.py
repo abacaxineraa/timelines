@@ -95,8 +95,18 @@ def build_explorer(target: Path = ROOT / 'output/explorer.html') -> Path:
                          separators=(',', ':'),
                          allow_nan=False).replace('<', r'\u003c')
     template = Path(__file__).with_suffix('.html').read_text(encoding='utf-8')
-    font = Path(__file__).with_name('fonts') / 'source-sans-3-latin-wght.woff2'
-    template = template.replace('/*FONT*/', base64.b64encode(font.read_bytes()).decode('ascii'))
+    fonts = Path(__file__).with_name('fonts')
+    for placeholder, filename in (
+            ('/*FONT*/', 'source-sans-3-latin-wght.woff2'),
+            ('/*BODONI_FONT*/', 'bodoni-moda-latin-wght.woff2'),
+            ('/*CONDENSED_FONT*/', 'roboto-condensed-latin-wght.woff2')):
+        encoded = base64.b64encode((fonts / filename).read_bytes()).decode('ascii')
+        template = template.replace(placeholder, encoded)
+    for placeholder, filename in (
+            ('/*BODONI_LICENSE*/', 'OFL-Bodoni-Moda.txt'),
+            ('/*CONDENSED_LICENSE*/', 'OFL-Roboto-Condensed.txt')):
+        license_text = (fonts / filename).read_text(encoding='utf-8')
+        template = template.replace(placeholder, json.dumps(license_text))
     target = Path(target)
     target.write_text(template.replace('/*DATA*/', payload), encoding='utf-8')
     return target

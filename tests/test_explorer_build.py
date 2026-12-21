@@ -62,6 +62,31 @@ class ExplorerBuildTests(unittest.TestCase):
             "previously saved snake_case layer preferences should be retained",
         )
 
+    def test_explorer_embeds_print_fonts_for_offline_use(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            target = Path(temp_dir) / "explorer.html"
+            explorer.build_explorer(target)
+            html = target.read_text(encoding="utf-8")
+
+        for family in ("Bodoni Moda", "Roboto Condensed"):
+            pattern = rf"@font-face\{{font-family:'{re.escape(family)}';src:url\(data:font/woff2;base64,[A-Za-z0-9+/=]+\)"
+            self.assertTrue(re.search(pattern, html), f"{family} should be embedded as WOFF2")
+        self.assertNotIn("fonts.gstatic.com", html)
+        self.assertTrue("SIL OPEN FONT LICENSE Version 1.1" in html, "license text should be bundled")
+        self.assertTrue("atlasFontLicenses" in html, "the SVG should carry its embedded-font notices")
+
+    def test_explorer_has_print_atlas_controls_and_svg_builder(self):
+        template = Path(explorer.__file__).with_suffix(".html").read_text(encoding="utf-8")
+        for control_id in (
+            "openPrint", "printDialog", "atlasStart", "atlasEnd", "atlasWidth",
+            "atlasHeight", "atlasPalette", "atlasTextOrientation", "atlasEventsRegional",
+            "atlasEventsWars", "atlasEventsOther", "atlasPreview", "atlasCrowded",
+            "downloadAtlas",
+        ):
+            self.assertTrue(f'id="{control_id}"' in template, f"missing {control_id}")
+        self.assertIn("function buildAtlasSvg(options)", template)
+        self.assertIn("function downloadAtlasSvg(options)", template)
+
 
 if __name__ == "__main__":
     unittest.main()
