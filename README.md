@@ -3,6 +3,12 @@
 Explore how states, nations and empires changed over time, and turn your view into a printable atlas.
 
 <p align="center">
+  <img src="output/web_example.png" alt="Interactive atlas showing a timeline of civilizations and controls for exploring history" width="800">
+  <br>
+  <em>Explore civilizations and customize the timeline in your browser.</em>
+</p>
+
+<p align="center">
   <img src="output/example.svg" alt="Example vertical atlas showing the relative territory of civilizations over time" width="450">
   <br>
   <em>An example SVG poster generated with the atlas.</em>
