@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historical atlas layout directions</title>
+<style>
+  :root{color-scheme:light;--paper:#f4eddd;--ink:#302b24;--muted:#71695c;--rule:#c9bda7;--rust:#bb6044;--green:#59765b;--blue:#6c8990;--gold:#c8a951}
+  *{box-sizing:border-box}
+  body{margin:0;background:#e8e2d7;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+  main{max-width:1200px;margin:auto;padding:28px}
+  h1,h2,h3,p{margin:0}
+  h1{font:700 clamp(30px,5vw,52px)/1.05 Georgia,serif;letter-spacing:-.03em}
+  h2{font:700 22px/1.2 Georgia,serif}
+  h3{font-size:16px}
+  .intro{display:grid;gap:12px;margin:0 auto 24px;max-width:78ch}
+  .notice{color:#694532;border-left:3px solid var(--rust);padding:8px 12px;background:#fff9ed}
+  .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  button.option{display:grid;gap:12px;text-align:left;background:#fffaf0;color:inherit;border:2px solid var(--rule);border-radius:8px;padding:14px;cursor:pointer}
+  button.option[aria-pressed=true]{border-color:#416d60;box-shadow:0 0 0 3px #416d6022}
+  .mockup{background:var(--paper);border:1px solid var(--rule);padding:14px;min-height:360px;overflow:hidden}
+  .topline{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:8px}
+  .controls{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--muted);font-size:12px}
+  .pill{border:1px solid var(--rule);border-radius:3px;padding:3px 7px;background:#fffaf0}
+  .chart{height:215px;position:relative;border-left:1px solid var(--ink);border-bottom:1px solid var(--ink);background:repeating-linear-gradient(to bottom,transparent 0 52px,#d8d0c2 53px 54px)}
+  .stream{position:absolute;inset:auto 0 0;height:100%;clip-path:polygon(0 100%,0 87%,15% 84%,28% 78%,42% 73%,52% 64%,68% 58%,80% 47%,100% 37%,100% 100%);background:var(--green)}
+  .stream.two{height:78%;clip-path:polygon(0 100%,0 91%,20% 85%,38% 79%,51% 66%,65% 63%,77% 49%,100% 25%,100% 100%);background:#d8aa55aa}
+  .stream.three{height:56%;clip-path:polygon(0 100%,0 98%,28% 96%,42% 86%,56% 80%,70% 68%,85% 50%,100% 13%,100% 100%);background:#b95748bb}
+  .event{position:absolute;z-index:2;background:#fff9e9eF;border:1px solid #8e765d;border-radius:3px;padding:2px 5px;font:11px/1.15 'Arial Narrow','Liberation Sans Narrow',sans-serif;max-width:130px}
+  .event.a{left:29%;top:43%}.event.b{left:57%;top:63%}.event.c{left:75%;top:24%}
+  .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;padding-top:5px}
+  .print{height:340px;display:grid;grid-template-columns:65px repeat(4,1fr);gap:5px;background:#eae0ca;padding:10px}
+  .years{display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font:11px 'Arial Narrow','Liberation Sans Narrow',sans-serif}
+  .lane{position:relative;border-left:1px solid var(--rule);background:#f8f2e5;overflow:hidden}
+  .region{position:absolute;top:3px;left:4px;right:4px;text-align:center;text-transform:uppercase;font:bold 10px 'Arial Narrow','Liberation Sans Narrow',sans-serif;letter-spacing:.07em}
+  .band{position:absolute;left:0;right:0;border-top:1px solid #fff9;border-bottom:1px solid #8c7657}
+  .band.rust{background:#bd7052}.band.green{background:#69816a}.band.blue{background:#82979a}.band.gold{background:#d3b45e}
+  .label{position:absolute;z-index:2;left:4px;right:4px;padding:3px;background:#fff9e9eF;border:1px solid #8e765d;font:10px/1.15 'Arial Narrow','Liberation Sans Narrow',sans-serif}
+  .title{position:absolute;z-index:3;top:16%;left:10%;right:10%;text-align:center;font:700 15px/1.1 Georgia,serif}
+  .mapbtn{justify-self:start;border:1px solid var(--rule);padding:6px 10px;background:#fffaf0}
+  .caption{color:var(--muted);font-size:13px}
+  @media(max-width:800px){main{padding:16px}.options{grid-template-columns:1fr}.mockup{min-height:330px}}
+</style>
+<main>
+  <div class="intro">
+    <h1>Two original directions for the historical atlas</h1>
+    <p class="notice">I can’t reproduce the specific Histomap artwork or its exact composition. These sketches use general ideas—time, regions, event labels, and a warm print palette—in a distinct layout.</p>
+    <p>Which structure should guide the feature? Choose one card, or tell me what to combine.</p>
+  </div>
+  <section class="options">
+    <button class="option" data-choice="current-chart" aria-pressed="false">
+      <h2>A · Add events to the explorer</h2>
+      <div class="mockup">
+        <div class="topline"><strong>Atlas of civilizations</strong><span>SVG export</span></div>
+        <div class="controls"><span class="pill">☑ Events</span><span class="pill">Text: horizontal / vertical</span><span class="pill">PNG · SVG</span></div>
+        <div class="chart">
+          <div class="stream"></div><div class="stream two"></div><div class="stream three"></div>
+          <span class="event a">Treaty signed</span><span class="event b">Dynasty founded</span><span class="event c">Battle</span>
+        </div>
+        <div class="axis"><span>3400 BCE</span><span>1 CE</span><span>2024 CE</span></div>
+      </div>
+      <p class="caption">Smallest change. Events annotate the existing stacked-area chart; labels can be filtered and moved to avoid plotted lines. This remains a data chart, not a region-by-region print map.</p>
+    </button>
+    <button class="option" data-choice="print-atlas" aria-pressed="false">
+      <h2>B · Add a separate print atlas</h2>
+      <div class="mockup">
+        <div class="topline"><strong>Historical atlas · SVG</strong><span>Print preview</span></div>
+        <div class="controls"><span class="pill">Events: on / off</span><span class="pill">Orientation: horizontal / vertical</span><span class="pill">Paper: beige</span></div>
+        <div class="print">
+          <div class="years"><span>2000 CE</span><span>1500</span><span>1000</span><span>500</span><span>1 CE</span><span>500 BCE</span></div>
+          <div class="lane"><span class="region">Region A</span><i class="band rust" style="top:28%;height:13%"></i><i class="band green" style="top:58%;height:18%"></i><span class="label" style="top:44%">Empire begins</span></div>
+          <div class="lane"><span class="region">Region B</span><i class="band blue" style="top:18%;height:21%"></i><i class="band gold" style="top:49%;height:20%"></i><span class="label" style="top:72%">Treaty</span></div>
+          <div class="lane"><span class="region">Region C</span><i class="band green" style="top:32%;height:16%"></i><i class="band rust" style="top:67%;height:15%"></i><span class="label" style="top:51%">Migration</span></div>
+          <div class="lane"><span class="region">Region D</span><i class="band gold" style="top:24%;height:18%"></i><i class="band blue" style="top:53%;height:23%"></i><span class="label" style="top:80%">Reform</span></div>
+          <div class="title">A WORLD IN CHANGE</div>
+        </div>
+      </div>
+      <p class="caption">More work, but supports a designed, print-first composition with historical titles, event lanes, controlled typography, and SVG text/vector shapes. The explorer stays intact with its own event toggle.</p>
+    </button>
+  </section>
+</main>
+<script>
+  for (const option of document.querySelectorAll('.option')) {
+    option.addEventListener('click', () => {
+      for (const other of document.querySelectorAll('.option')) other.setAttribute('aria-pressed', other === option);
+    });
+  }
+</script>
