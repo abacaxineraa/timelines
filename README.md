@@ -15,6 +15,8 @@ Explore how states, nations and empires changed over time, and turn your view in
 - Adjust the time scale, grouping, colors and smoothing.
 - Export the chart as a PNG or create a printable SVG poster with optional historical events, date gridlines and a regional legend.
 
+SVG timelines start at the first selected civilization in the chosen range, using its original dates rather than the smoothed values.
+
 ## Get started
 
 Clone the repository with Git LFS and open `output/explorer.html` in a browser. To download the data and rebuild the standalone explorer:

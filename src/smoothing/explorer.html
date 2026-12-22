@@ -1528,7 +1528,8 @@ function sameAtlasReferences(one,two) {
 }
 function buildAtlasSvg(options) {
   if (options.dataset==='snapshot') return buildAtlasSnapshotSvg(options);
-  const {startYear,endYear,palette,textOrientation,eventLayers}=options;
+  let {startYear}=options;
+  const {endYear,palette,textOrientation,eventLayers}=options;
   const physicalWidth=options.widthMm, physicalHeight=options.heightMm;
   const timeOrientation=options.timeOrientation || 'horizontal';
   const verticalTime=timeOrientation==='vertical';
@@ -1589,6 +1590,20 @@ function buildAtlasSvg(options) {
   if (!eventLayers || ['regional','warsAndBattles','other'].some(layer=>typeof eventLayers[layer]!=='boolean'))
     throw new TypeError('Choose each event layer independently.');
 
+  let keys=orderAtlasKeys(selectedKeys.filter(key=>Object.hasOwn(source,key) && groups[key]),groups);
+  if (!keys.length) throw new RangeError('No selected polities are available in this grouping. Change the grouping or selection.');
+  if (!keys.some(key=>atlasValueAt(source[key][1],startYear,sourceYears,cliopatria || modern)>0)) {
+    const firstIndex=Math.max(0,Math.ceil((startYear-sourceYears[0])/(sourceYears[1]-sourceYears[0])));
+    let earliest=sourceYears.length;
+    for (const key of keys) {
+      const values=source[key][1];
+      for (let index=firstIndex; index<earliest && sourceYears[index]<=endYear; index++) {
+        if (values[index]>0) { earliest=index; break; }
+      }
+    }
+    if (earliest<sourceYears.length) startYear=Math.min(endYear-1,sourceYears[earliest]);
+  }
+
   const root=svgElement('svg',{
     xmlns:svgNamespace,
     width:`${physicalWidth}mm`,
@@ -1596,6 +1611,7 @@ function buildAtlasSvg(options) {
     viewBox:`0 0 ${physicalWidth} ${physicalHeight}`,
     role:'img',
     'aria-labelledby':'atlasSvgTitle atlasSvgDescription',
+    'data-start-year':startYear,
   });
   const title=svgElement('title',{id:'atlasSvgTitle'});
   title.textContent=`Atlas of civilizations, ${yearText(startYear)} to ${yearText(endYear)}`;
@@ -1635,15 +1651,13 @@ text{fill:${theme.ink};font-family:"Roboto Condensed",Arial,sans-serif}
   const axis=options.axis || 'linear', focusOffset=options.focusOffset ?? 50;
   if (!['linear','log','events'].includes(axis) || !Number.isFinite(focusOffset) || focusOffset<=0)
     throw new RangeError('Choose a supported time axis and positive recent focus.');
-  let keys=orderAtlasKeys(selectedKeys.filter(key=>Object.hasOwn(source,key) && groups[key]),groups);
-  if (!keys.length) throw new RangeError('No selected polities are available in this grouping. Change the grouping or selection.');
   const mapper=axis==='events'
     ? createEventTimeMapper(startYear,endYear,atlas.events.filter(event=>eventLayers[event.layer==='wars_and_battles'?'warsAndBattles':event.layer]),sourceYears,source,keys)
     : createTimeMapper(startYear,endYear,axis,focusOffset,last);
   const xAt=year=>plotLeft+mapper.fraction(year)*plotWidth;
   const eventLayerKey=layer=>layer==='wars_and_battles'?'warsAndBattles':layer;
   const enabledEvents=atlas.events.filter(event=>eventLayers[eventLayerKey(event.layer)] &&
-    event.startYear<=endYear && event.endYear>=startYear);
+    event.startYear<=endYear && event.endYear>=options.startYear);
   const sampleYears=sourceYears.filter(year=>year>startYear && year<endYear);
   const previewSamples=Math.max(48,Math.min(240,Math.floor(30000/Math.max(1,keys.length))));
   const previewStride=options.preview ? Math.max(1,Math.ceil(sampleYears.length/previewSamples)) : 1;
@@ -2004,7 +2018,7 @@ text{fill:${theme.ink};font-family:"Roboto Condensed",Arial,sans-serif}
   };
   enabledEvents.sort((one,two)=>one.startYear-two.startYear || one.label.localeCompare(two.label));
   for (const event of enabledEvents) {
-    const centerYear=Math.max(startYear,Math.min(endYear,(event.startYear+event.endYear)/2));
+    const centerYear=Math.max(options.startYear,Math.min(endYear,(event.startYear+event.endYear)/2));
     const region=event.regionGroup==='global' ? eventLocations[event.id] || event.regionGroup : event.regionGroup;
     const eventGroup=cliopatria ? ({
       'Rome, Greece & Mediterranean':'Europe',
@@ -2060,7 +2074,7 @@ function downloadAtlasSvg(options) {
   const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml;charset=utf-8'}));
   const link=document.createElement('a');
   link.href=url;
-  const period=options.dataset==='snapshot' ? options.snapshotYear : `${options.startYear}-${options.endYear}`;
+  const period=options.dataset==='snapshot' ? options.snapshotYear : `${svg.getAttribute('data-start-year')}-${options.endYear}`;
   link.download=`atlas-${period}-${options.widthMm}x${options.heightMm}mm.svg`;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);

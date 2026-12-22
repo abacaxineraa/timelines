@@ -868,6 +868,66 @@ test('15-year smoothing weights partial two-year samples and handles data bounda
   assert.doesNotThrow(()=>context.buildAtlasSvg(options({smoothRadius:3.25})));
 });
 
+test('print starts at the first selected unsmoothed civilization in preview and download', () => {
+  const years=context.historyYears, last=context.last, alpha=context.territory.alpha[1], beta=context.territory.beta[1];
+  context.historyYears=[0,2,4,6,8,10];
+  context.last=10;
+  context.territory.alpha[1]=[0,0,1,1,1,1];
+  context.territory.beta[1]=[1,1,1,1,1,1];
+  try {
+    for (const smoothRadius of [0,2]) for (const preview of [true,false]) {
+      const config=options({endYear:10,selectedKeys:['alpha'],smoothRadius,preview,timeOrientation:'vertical',
+        widthMm:500,heightMm:2000,showGrid:true});
+      const svg=context.buildAtlasSvg(config);
+      assert.equal(find(svg,e=>e.getAttribute('id')==='atlasSvgTitle')[0].textContent,
+        'Atlas of civilizations, 4 to 10');
+      assert.equal(find(svg,e=>e.getAttribute('class')==='date-tick')[0].textContent,'4');
+      const border=find(svg,e=>e.getAttribute('class')==='plot-border')[0];
+      assert.equal(Number(/^M([-\d.]+),/.exec(firstPath(svg))[1]),Number(border.getAttribute('x')));
+    }
+    context.downloadAtlasSvg(options({endYear:10,selectedKeys:['alpha'],smoothRadius:2}));
+    assert.match(downloaded,/^atlas-4-10-/);
+  } finally {
+    context.historyYears=years; context.last=last;
+    context.territory.alpha[1]=alpha; context.territory.beta[1]=beta;
+  }
+});
+
+test('print preserves the chosen start when a civilization is already present', () => {
+  const years=context.historyYears, last=context.last, alpha=context.territory.alpha[1];
+  context.historyYears=[0,2,4,6,8];
+  context.last=8;
+  context.territory.alpha[1]=[0,0,1,1,1];
+  try {
+    const svg=context.buildAtlasSvg(options({startYear:5,endYear:8,selectedKeys:['alpha'],smoothRadius:1}));
+    assert.equal(find(svg,e=>e.getAttribute('id')==='atlasSvgTitle')[0].textContent,
+      'Atlas of civilizations, 5 to 8');
+  } finally { context.historyYears=years; context.last=last; context.territory.alpha[1]=alpha; }
+});
+
+test('Cliopatria print trims using the selected raw series across time scales', () => {
+  const raw=context.cliopatriaData['clio:Alpha'], individual=context.cliopatriaIndividualData['clio:Alpha'];
+  context.cliopatriaData['clio:Alpha']=['Alpha',[0,0,1,1,1]];
+  context.cliopatriaIndividualData['clio:Alpha']=context.cliopatriaData['clio:Alpha'];
+  try {
+    for (const axis of ['linear','log','events']) {
+      const svg=context.buildAtlasSvg(options({dataset:'cliopatria',selectedKeys:['clio:Alpha'],
+        axis,smoothRadius:1,grouping:'individual'}));
+      assert.equal(svg.getAttribute('data-start-year'),'2');
+    }
+  } finally { context.cliopatriaData['clio:Alpha']=raw; context.cliopatriaIndividualData['clio:Alpha']=individual; }
+});
+
+test('print retains a valid interval when the first civilization starts at the end', () => {
+  const raw=context.cliopatriaData['clio:Alpha'], individual=context.cliopatriaIndividualData['clio:Alpha'];
+  context.cliopatriaData['clio:Alpha']=['Alpha',[0,0,0,0,1]];
+  context.cliopatriaIndividualData['clio:Alpha']=context.cliopatriaData['clio:Alpha'];
+  try {
+    const svg=context.buildAtlasSvg(options({dataset:'cliopatria',selectedKeys:['clio:Alpha']}));
+    assert.equal(svg.getAttribute('data-start-year'),'3');
+  } finally { context.cliopatriaData['clio:Alpha']=raw; context.cliopatriaIndividualData['clio:Alpha']=individual; }
+});
+
 test('curves pass through sampled endpoints with continuous nonzero slopes', () => {
   const path = context.atlasBoundary([0, 1, 2], [0, 1, 2]);
   assert.match(path, /^M0,0C0\.333,0\.333 0\.667,0\.667 1,1C/);
