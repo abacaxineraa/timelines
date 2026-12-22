@@ -2,17 +2,23 @@
 
 import base64
 import csv
+import gzip
+import hashlib
 import json
 from pathlib import Path
 
 if __package__:
     from .atlas_data import load_atlas_data
+    from .cliopatria import load_cliopatria
 else:
     from atlas_data import load_atlas_data
+    from cliopatria import load_cliopatria
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'data/csv_data'
+CLIOPATRIA = ROOT / 'data/cliopatria_data.geojson'
+CLIOPATRIA_ALTERNATE = ROOT / 'data/cliopatria.geojson'
 
 
 def rows(path):
@@ -67,12 +73,42 @@ def modern():
     return years, by_region(areas), by_region(people), groups, counts
 
 
+def cliopatria_allocations(source):
+    cache_path = source.with_suffix('.allocations.json.gz')
+    instruction = (f'Cliopatria allocation cache is missing or stale. Run '
+                   f'python -m src.smoothing.cliopatria_overlap "{source}" "{cache_path}"')
+    if not cache_path.exists():
+        raise ValueError(instruction)
+    digest = hashlib.sha256()
+    with source.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    try:
+        with gzip.open(cache_path, 'rt', encoding='utf-8') as stream:
+            cache = json.load(stream)
+    except (OSError, EOFError, json.JSONDecodeError) as error:
+        raise ValueError(instruction) from error
+    if (not isinstance(cache, dict) or cache.get('version') != 1
+            or cache.get('sourceSha256') != digest.hexdigest()
+            or not isinstance(cache.get('individual'), dict)
+            or not isinstance(cache.get('memberships'), dict)):
+        raise ValueError(instruction)
+    return cache
+
+
 def build_explorer(target: Path = ROOT / 'output/explorer.html') -> Path:
     years, series = territory()
     historical_groups = {row['id']: row['group'] for suffix in ('', '_extra')
                          for row in rows(DATA / f'lineages{suffix}.csv')}
     atlas = load_atlas_data(DATA)
+    cliopatria_regions = {}
+    cliopatria_path = CLIOPATRIA if CLIOPATRIA.exists() else CLIOPATRIA_ALTERNATE
+    allocations = cliopatria_allocations(cliopatria_path) if cliopatria_path.exists() else None
     atlas_payload = {
+        'cliopatria': load_cliopatria(cliopatria_path, region_assignments=cliopatria_regions) if cliopatria_path.exists() else None,
+        'cliopatriaIndividual': allocations['individual'] if allocations else None,
+        'cliopatriaMemberships': allocations['memberships'] if allocations else None,
+        'cliopatriaRegions': cliopatria_regions,
         'events': [{
             'id': event.id,
             'layer': event.layer,
@@ -99,11 +135,13 @@ def build_explorer(target: Path = ROOT / 'output/explorer.html') -> Path:
     for placeholder, filename in (
             ('/*FONT*/', 'source-sans-3-latin-wght.woff2'),
             ('/*BODONI_FONT*/', 'bodoni-moda-latin-wght.woff2'),
+            ('/*CINZEL_FONT*/', 'cinzel-variable.ttf'),
             ('/*CONDENSED_FONT*/', 'roboto-condensed-latin-wght.woff2')):
         encoded = base64.b64encode((fonts / filename).read_bytes()).decode('ascii')
         template = template.replace(placeholder, encoded)
     for placeholder, filename in (
             ('/*BODONI_LICENSE*/', 'OFL-Bodoni-Moda.txt'),
+            ('/*CINZEL_LICENSE*/', 'OFL-Cinzel.txt'),
             ('/*CONDENSED_LICENSE*/', 'OFL-Roboto-Condensed.txt')):
         license_text = (fonts / filename).read_text(encoding='utf-8')
         template = template.replace(placeholder, json.dumps(license_text))

@@ -7,7 +7,11 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.12"
+shapely = {version = ">=2.1,<3", optional = true}
+pyproj = {version = ">=3.6,<4", optional = true}
 
+[tool.poetry.extras]
+cliopatria = ["shapely", "pyproj"]
 
 [build-system]
 requires = ["poetry-core"]

@@ -220,7 +220,8 @@ for idx, (kind, it) in enumerate(items):
         out.append(f'<text x="{x0:.1f}" y="{y0:.1f}" font-size="11.5" font-weight="700" fill="#222">{esc(it)}</text>')
     else:
         out.append(f'<rect x="{x0+6:.1f}" y="{y0-9:.1f}" width="11" height="10" fill="{it["color"]}"/>')
-        out.append(f'<text x="{x0+22:.1f}" y="{y0:.1f}" font-size="10.5" fill="#333">{esc(it["label"][:46])} <tspan fill="#888">{"(remainder)" if it["id"] in ("residual","other_states","stateless") else f"({it['peak']:.3g}, {it['confidence']})"}</tspan></text>')
+        detail = "(remainder)" if it["id"] in ("residual","other_states","stateless") else f"({it['peak']:.3g}, {it['confidence']})"
+        out.append(f'<text x="{x0+22:.1f}" y="{y0:.1f}" font-size="10.5" fill="#333">{esc(it["label"][:46])} <tspan fill="#888">{detail}</tspan></text>')
 H = int(ly + 24 + per_col * 15 + 50)
 out.append(f'<text x="{ML}" y="{H-26}" font-size="11" fill="#666">Sources: Taagepera 1978/79/97; Turchin, Adams &amp; Hall 2006; Wikipedia “List of largest empires”; CIA World Factbook. H = published figure, M = peak published / shape interpolated, L = rough or disputed.</text>')
 out.append(f'<text x="{ML}" y="{H-10}" font-size="11" fill="#666">Entity names come from the supplied workbook (see data/workbook_coverage.csv). Succession rule: a successor’s band grows as its predecessor’s shrinks, so no territory is counted twice. Modern successor states are aggregated.</text>')

@@ -6,6 +6,7 @@
 <style>
 @font-face{font-family:'Source Sans 3';src:url(data:font/woff2;base64,/*FONT*/) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:'Bodoni Moda';src:url(data:font/woff2;base64,/*BODONI_FONT*/) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Cinzel';src:url(data:font/ttf;base64,/*CINZEL_FONT*/) format('truetype');font-weight:400 900;font-display:swap}
 @font-face{font-family:'Roboto Condensed';src:url(data:font/woff2;base64,/*CONDENSED_FONT*/) format('woff2');font-weight:300 700;font-display:swap}
 :root{--ink:#163b37;--accent:#00685e;--line:#cbd9d4;--paper:#fafbf8;--muted:#4b625d;--sans:'Source Sans 3','Segoe UI','DejaVu Sans',system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -16,6 +17,9 @@ main{max-width:1650px;margin:auto;padding:20px 3%}
 header,nav,label,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .between{justify-content:space-between}
 header{display:grid;grid-template-columns:1fr auto auto auto;gap:12px 16px;border-bottom:2px solid;padding-bottom:16px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:12px;color:var(--muted)}
+.palette-custom{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.palette-custom label{display:grid;gap:3px}
 h1,h2{font:normal 2rem/1.15 Georgia,serif;margin:0;text-wrap:balance}h2{font-size:1.4rem}
 button,select,input{font:inherit;color:inherit;accent-color:var(--accent);border:1px solid #abc2ba;background:white;border-radius:4px;padding:7px;max-width:100%;transition:background-color .15s ease-out,border-color .15s ease-out}
 button,select,input[type=range],input[type=checkbox]{cursor:pointer}
@@ -53,8 +57,6 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
 .entry input[type=text]{min-width:0;flex:1;border-color:transparent;background:transparent;padding:5px 2px}
 .entry input[type=text]:hover,.entry input[type=text]:focus{border-color:var(--line);background:white}
 .entry:hover{background:#f0f6f3}
-.entry button{font-size:12px;padding:3px 6px;border-color:transparent;background:transparent;color:var(--accent)}
-@media(hover:hover){.entry button{opacity:0}.entry:hover button,.entry:focus-within button{opacity:1}}
 .entry span{width:10px;height:18px;flex:none;border-radius:2px}
 #eventControls{display:grid;gap:8px}
 #eventList{max-height:32vh;overflow:auto;padding-left:22px;margin:6px 0}
@@ -64,14 +66,14 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
 #eventDetails summary{cursor:pointer}
 #printDialog{width:min(1320px,96vw);max-height:95vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:20px;color:var(--ink);background:#faf6e9;box-shadow:0 12px 40px #163b3733}
 #printDialog::backdrop{background:#10252299}
-#printDialog h2{font-family:'Bodoni Moda',Georgia,serif;font-weight:900}
+#printDialog h2{font-family:'Cinzel',Georgia,serif;font-weight:700}
 #printHeader{display:flex;justify-content:space-between;align-items:start;gap:12px}
 #atlasControls{display:flex;gap:10px 16px;align-items:end;padding:14px 0;border-block:1px solid #d5c9ad;margin:14px 0;flex-wrap:wrap}
 #atlasControls label{display:grid;align-items:start;gap:4px}
 #atlasControls input[type=number]{width:100px}
 #atlasControls input[type=checkbox]{width:16px}
 #atlasControls .atlasLayers{display:flex;gap:10px}
-#atlasCrowded{padding:10px 12px;margin:10px 0;border-left:4px solid #a34a32;background:#fff2df}
+#atlasCrowded{padding:10px 12px;margin:10px 0;border-left:4px solid var(--line);background:#f4f3ea}
 #atlasCrowded ul{max-height:160px;overflow:auto;margin:6px 0 0;padding-left:22px}
 #atlasPreview{overflow:auto}
 #atlasPreview svg{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#f6eedc}
@@ -86,6 +88,7 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
     <h1>Atlas of civilizations</h1>
     <select id="dataset" aria-label="Dataset">
       <option value="history">Historical lineages</option>
+      <option value="cliopatria">Cliopatria · all polities</option>
       <option value="combined">History + modern countries</option>
       <option value="modern">Modern countries · 1960–2024</option>
     </select>
@@ -94,12 +97,28 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
       <label>Palette
         <select id="palette" aria-label="Palette">
           <option value="default">Original</option>
-          <option value="provided">Provided palette</option>
+          <option value="provided">Terracotta garden</option>
+          <option value="earth">Earth</option>
+          <option value="ocean">Ocean</option>
+          <option value="dusk">Dusk</option>
+          <option value="custom">Custom</option>
         </select>
       </label>
       <button id="reset" class="quiet">Reset view</button><button id="export">Export PNG</button>
       <button id="openPrint">Print atlas · SVG</button>
     </div>
+    <details id="mainPaletteCustom" hidden>
+      <summary>Customize colors</summary>
+      <div class="palette-custom">
+        <label>1 <input id="mainColor1" type="color" value="#df6438"></label>
+        <label>2 <input id="mainColor2" type="color" value="#507e50"></label>
+        <label>3 <input id="mainColor3" type="color" value="#829c99"></label>
+        <label>4 <input id="mainColor4" type="color" value="#e2cc67"></label>
+        <label>5 <input id="mainColor5" type="color" value="#df9b92"></label>
+        <label>Paper <input id="mainBackground" type="color" value="#f6eedc"></label>
+        <label>Text <input id="mainInk" type="color" value="#163b37"></label>
+      </div>
+    </details>
     <div id="exportPanel" popover>
       <label>Image length <input type="number" id="exportLength" min="200" max="30000" step="100"> px</label>
       <small id="exportHint"></small>
@@ -113,6 +132,8 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
         <div class="row">
           <label><input id="names" type="checkbox">Names</label>
           <select id="scale" aria-label="Measure"><option value="amount">Absolute</option><option value="share">Share of selection</option></select>
+          <select id="grouping" aria-label="Regional grouping"><option value="individual">Individual polities</option><option value="regional">Regional totals</option><option value="aggregates">Regional aggregates</option><option value="small">Group small regional states</option></select>
+          <label id="smallThresholdControl" hidden title="Group bands whose maximum displayed width is below this percentage in the selected years.">Below <input id="smallThreshold" type="range" min="0" max="10" step=".1" value="2" aria-label="Small-band threshold"><output id="smallThresholdValue">2%</output></label>
           <select id="orientation" aria-label="Orientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select>
           <div class="row zoom" id="zoomControls">
             <button id="zoomOut" aria-label="Zoom out" title="Zoom out · Ctrl + wheel">−</button>
@@ -140,10 +161,12 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
               <select id="axis">
                 <option value="linear">Linear</option>
                 <option value="log">Log · recent focus</option>
+                <option value="events">Event-focused</option>
               </select>
             </label>
             <label id="focusControl">Recent focus <input type="range" id="focus" min="0" max="100"><output id="focusValue"></output></label>
-            <label>Smoothing <input type="range" id="smooth" min="0" max="50"><output id="windowSize"></output></label>
+            <label>Moving average <input type="range" id="smooth" min="0" max="50"><output id="windowSize"></output></label>
+            <label>Corner rounding <input type="range" id="cornerRounding" min="0" max="100" step="10"><output id="cornerValue"></output></label>
           </div>
         </details>
       </div>
@@ -182,29 +205,93 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
       </div>
     </aside>
   </section>
+  <footer>Created by Ana Torres · <a href="mailto:abacaxinera@protonmail.com">abacaxinera@protonmail.com</a></footer>
 </main>
 <dialog id="printDialog" aria-labelledby="atlasTitle">
   <div id="printHeader">
-    <div><h2 id="atlasTitle">Atlas of civilizations</h2><p>Print-focused territory atlas · SVG remains vector and selectable.</p></div>
+    <div><h2 id="atlasTitle">Atlas of civilizations</h2><p>Print-focused atlas · SVG remains vector and selectable.</p></div>
     <button id="closePrint" aria-label="Close print atlas">Close</button>
   </div>
   <div id="atlasControls">
     <label>From year <input id="atlasStart" type="number"></label>
     <label>To year <input id="atlasEnd" type="number"></label>
-    <label>Width (mm) <input id="atlasWidth" type="number" min="400" max="2400" step="1" value="914.4"></label>
-    <label>Height (mm) <input id="atlasHeight" type="number" min="350" max="1800" step="1" value="609.6"></label>
+    <label>Width (mm) <input id="atlasWidth" type="number" min="350" max="10000" step="1" value="914">
+      <input id="atlasWidthSlider" type="range" min="350" max="10000" step="10" value="914" aria-label="Print width slider"></label>
+    <label>Height (mm) <input id="atlasHeight" type="number" min="350" max="10000" step="1" value="610">
+      <input id="atlasHeightSlider" type="range" min="350" max="10000" step="10" value="610" aria-label="Print height slider"></label>
     <label>Palette
       <select id="atlasPalette" aria-label="Print palette">
         <option value="default">Original</option>
-        <option value="provided">Provided palette</option>
+        <option value="provided">Terracotta garden</option>
+        <option value="earth">Earth</option>
+        <option value="ocean">Ocean</option>
+        <option value="dusk">Dusk</option>
+        <option value="custom">Custom</option>
       </select>
     </label>
-    <label>Label direction
-      <select id="atlasTextOrientation" aria-label="Print label direction">
+    <details>
+      <summary>Customize colors</summary>
+      <div class="atlasLayers">
+        <label>1 <input id="atlasColor1" type="color" value="#df6438"></label>
+        <label>2 <input id="atlasColor2" type="color" value="#507e50"></label>
+        <label>3 <input id="atlasColor3" type="color" value="#829c99"></label>
+        <label>4 <input id="atlasColor4" type="color" value="#e2cc67"></label>
+        <label>5 <input id="atlasColor5" type="color" value="#df9b92"></label>
+        <label>Paper <input id="atlasBackground" type="color" value="#f6eedc"></label>
+        <label>Text <input id="atlasInk" type="color" value="#163b37"></label>
+      </div>
+    </details>
+    <label>Time direction
+      <select id="atlasTimeOrientation" aria-label="Print time direction">
         <option value="horizontal">Horizontal</option>
         <option value="vertical">Vertical</option>
       </select>
     </label>
+    <label>Measure
+      <select id="atlasScale" aria-label="Print measure">
+        <option value="amount">Absolute</option>
+        <option value="share">Share of selection</option>
+      </select>
+    </label>
+    <label>Grouping
+      <select id="atlasGrouping" aria-label="Print regional grouping">
+        <option value="individual">Individual polities</option>
+        <option value="regional">Regional totals</option>
+        <option value="aggregates">Regional aggregates</option>
+        <option value="small">Group small regional states</option>
+      </select>
+    </label>
+    <label id="atlasSmallThresholdControl" hidden title="Group bands whose maximum displayed width is below this percentage in the selected years.">Group bands below
+      <input id="atlasSmallThreshold" type="range" min="0" max="10" step=".1" value="2" aria-label="Print small-band threshold">
+      <output id="atlasSmallThresholdValue">2%</output>
+    </label>
+    <label>Time axis
+      <select id="atlasAxis" aria-label="Print time axis">
+        <option value="linear">Linear</option>
+        <option value="log">Log · recent focus</option>
+        <option value="events">Event-focused</option>
+      </select>
+    </label>
+    <label>Moving average <input id="atlasSmooth" type="range" min="0" max="202" value="0">
+      <output id="atlasSmoothValue">Off</output></label>
+    <label>Corner rounding <input id="atlasCorners" type="range" min="0" max="100" step="10" value="0">
+      <output id="atlasCornersValue">Off</output></label>
+    <label>Label direction
+      <select id="atlasTextOrientation" aria-label="Print label direction">
+        <option value="horizontal">Horizontal</option>
+        <option value="vertical">Vertical</option>
+        <option value="mixed">Mixed</option>
+      </select>
+    </label>
+    <label>Title alignment
+      <select id="atlasTitleAlignment" aria-label="Print title alignment">
+        <option value="center">Center</option>
+        <option value="left">Left</option>
+        <option value="right">Right</option>
+      </select>
+    </label>
+    <label><input id="atlasShowLegend" type="checkbox">Show regional color legend</label>
+    <label><input id="atlasShowGrid" type="checkbox">Show date gridlines</label>
     <div class="atlasLayers" role="group" aria-label="Historical event layers">
       <label><input id="atlasEventsRegional" type="checkbox">Regional</label>
       <label><input id="atlasEventsWars" type="checkbox">Wars &amp; battles</label>
@@ -213,14 +300,15 @@ small,p,a{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline
     <button id="downloadAtlas" disabled>Download SVG</button>
   </div>
   <div id="atlasCrowded" role="status" aria-live="polite" hidden></div>
+  <p>Approximate preview: labels and full-detail geometry are calculated for the downloaded SVG.</p>
   <div id="atlasPreview" aria-label="Print atlas preview"></div>
 </dialog>
 <script>
 'use strict';
 const [historyYears, territory, population, historyGroups, modernYears, countryAreas, countryPeople, regions, counts, atlas] = /*DATA*/;
 const byId = id => document.getElementById(id);
-const atlasFontData={bodoni:'/*BODONI_FONT*/',condensed:'/*CONDENSED_FONT*/'};
-const atlasFontLicenses={bodoni:/*BODONI_LICENSE*/,condensed:/*CONDENSED_LICENSE*/};
+const atlasFontData={bodoni:'/*BODONI_FONT*/',cinzel:'/*CINZEL_FONT*/',condensed:'/*CONDENSED_FONT*/'};
+const atlasFontLicenses={bodoni:/*BODONI_LICENSE*/,cinzel:/*CINZEL_LICENSE*/,condensed:/*CONDENSED_LICENSE*/};
 const canvas = byId('plot'), ctx = canvas.getContext('2d');
 let years=historyYears, first=years[0], step=2;
 const last=years.at(-1);
@@ -337,41 +425,101 @@ function combinedColorMap(baseColors,preserveHue=false) {
   return combined;
 }
 const combinedColors={default:combinedColorMap(colors),provided:combinedColorMap(providedColors,true)};
-const colorOf=key=>{
-  const palette=state.palette==='provided' ? 'provided' : 'default';
-  return state.combined ? combinedColors[palette][key] : (palette==='provided' ? providedColors : colors)[key];
-};
-const defaults = () => ({people:false, modern:false, combined:false, focus:50, modernExcluded:[], combinedExcluded:[],
-  year:1700, start:historyYears[0], end:last, radius:0, vertical:false, zoom:1, palette:'default',
-  names:true, scale:'amount', axis:'linear', aliases:{}, excluded:[], omitted:[],
+const cliopatriaYears=Array.from({length:last-historyYears[0]+1},(_,index)=>historyYears[0]+index);
+const cliopatriaData={}, cliopatriaIndividualData={}, cliopatriaGroups={};
+function prepareCliopatria() {
+  if (!atlas.cliopatria) throw new Error('Cliopatria data is unavailable. Rebuild the explorer with data/cliopatria.geojson or data/cliopatria_data.geojson.');
+  if (!atlas.cliopatriaIndividual || !atlas.cliopatriaMemberships) throw new Error('Cliopatria allocation data is unavailable. Rebuild the explorer.');
+  if (Object.keys(cliopatriaData).length) return;
+  const expand=intervals=>{
+    const values=new Float32Array(cliopatriaYears.length);
+    for (const [start,end,area] of intervals)
+      for (let year=Math.max(start,cliopatriaYears[0]); year<=Math.min(end,last); year++)
+        values[year-cliopatriaYears[0]]+=area;
+    return values;
+  };
+  Object.entries(atlas.cliopatria).forEach(([name,intervals],index)=>{
+    const key=`clio:${name}`;
+    cliopatriaData[key]=[name,expand(intervals)];
+    if (atlas.cliopatriaIndividual[name]) cliopatriaIndividualData[key]=[name,expand(atlas.cliopatriaIndividual[name])];
+    cliopatriaGroups[key]=state.cliopatriaRegionOverrides?.[key] || atlas.cliopatriaRegions?.[name]?.region || 'Unspecified';
+    colors[key]=`hsl(${(172+index*137.508)%360} 45% ${32+index*17%40}%)`;
+    providedColors[key]=relatedShade(providedPalette[index%providedPalette.length],Math.floor(index/providedPalette.length));
+  });
+}
+const cliopatriaViewCache={excluded:'',source:null};
+function cliopatriaView() {
+  if (!aggregateGrouping(state.grouping)) return cliopatriaIndividualData;
+  const excluded=JSON.stringify(state.cliopatriaExcluded);
+  if (!cliopatriaViewCache.source || cliopatriaViewCache.excluded!==excluded) {
+    const selected=Object.keys(cliopatriaData).filter(key=>!state.cliopatriaExcluded.includes(key));
+    const grouped=groupCliopatriaSeries(cliopatriaData,cliopatriaIndividualData,atlas.cliopatriaMemberships,
+      selected,'aggregates',cliopatriaYears[0]);
+    Object.assign(cliopatriaViewCache,{excluded,source:{...cliopatriaData,...grouped}});
+  }
+  return cliopatriaViewCache.source;
+}
+const chartColorCache={source:null,groups:null,palette:'',custom:'',colors:{}};
+function chartTheme() {
+  if (state.palette==='custom') return state.customPalette;
+  if (state.palette==='default' || state.palette==='provided') return {background:'#fafbf8',ink:'#264944'};
+  return atlasPalettes[state.palette];
+}
+function colorOf(key) {
+  const palette=state.palette;
+  if (palette==='default' || palette==='provided')
+    return state.combined ? combinedColors[palette][key] : (palette==='provided' ? providedColors : colors)[key];
+  const source=data(),groups=groupMap(),custom=palette==='custom' ? JSON.stringify(state.customPalette) : '';
+  if (chartColorCache.source!==source || chartColorCache.groups!==groups ||
+      chartColorCache.palette!==palette || chartColorCache.custom!==custom) {
+    const keys=orderAtlasKeys(Object.keys(source),groups);
+    const amounts=keys.map(item=>snapshot() ? [1] : source[item][1]);
+    Object.assign(chartColorCache,{source,groups,palette,custom,
+      colors:keys.length ? chartPaletteColors(keys,amounts,groups,chartTheme(),palette==='earth',state.cliopatria) : {}});
+  }
+  return chartColorCache.colors[key];
+}
+const defaultCustomPalette=()=>({anchors:[...providedPalette],background:'#f6eedc',ink:'#163b37'});
+const defaults = () => ({people:false, modern:false, combined:false, cliopatria:false, focus:50, modernExcluded:[], combinedExcluded:[], cliopatriaExcluded:[], cliopatriaRegionOverrides:{},
+  year:1700, start:historyYears[0], end:last, radius:0, cornerRounding:0, vertical:false, zoom:1, palette:'default',
+  customPalette:defaultCustomPalette(),
+  names:true, scale:'amount', grouping:'individual', smallThreshold:2, axis:'events',
+  aliases:{}, excluded:[], omitted:[],
   eventLayers:{regional:false,warsAndBattles:false,other:false}, eventTextOrientation:'horizontal'});
 let state = defaults();
 const storageKey = 'civilizations.atlas.v1';
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))); } catch {}
-state.palette=state.palette==='provided' ? 'provided' : 'default';
+if (!['linear','log','events'].includes(state.axis)) state.axis='events';
+if (!Number.isFinite(state.smallThreshold) || state.smallThreshold<0 || state.smallThreshold>10) state.smallThreshold=2;
+state.palette=['default','provided','earth','ocean','dusk','custom'].includes(state.palette) ? state.palette : 'default';
+if (!state.customPalette || !Array.isArray(state.customPalette.anchors) || state.customPalette.anchors.length!==5 ||
+    [...state.customPalette.anchors,state.customPalette.background,state.customPalette.ink].some(color=>!/^#[0-9a-f]{6}$/i.test(color)))
+  state.customPalette=defaultCustomPalette();
 state.eventLayers={
   regional:state.eventLayers?.regional===true,
   warsAndBattles:state.eventLayers?.warsAndBattles===true || state.eventLayers?.wars_and_battles===true,
   other:state.eventLayers?.other===true,
 };
 state.eventTextOrientation=state.eventTextOrientation==='vertical' ? 'vertical' : 'horizontal';
+if (state.cliopatria && atlas.cliopatria) prepareCliopatria();
+if (state.cliopatria && !atlas.cliopatria) state.cliopatria=false;
 if (state.combinedExcluded.some(key=>key in continuedKeys)) {
   state.combinedExcluded=state.combinedExcluded.filter(key=>key in combinedAreas &&
     (!continuations[key] || state.combinedExcluded.includes(continuations[key])));
 }
-const snapshot = () => state.people && !state.modern;
+const snapshot = () => state.people && !state.modern && !state.cliopatria;
 const data = () => state.combined ? combinedAreas : state.modern ? (state.people ? countryPeople : countryAreas)
-  : (state.people ? population[state.year] : territory);
-const groupMap = () => state.combined ? combinedGroups : state.modern ? regions : historyGroups;
-const nameOf = key => state.aliases[key] || data()[key][0];
+  : state.cliopatria ? cliopatriaView() : (state.people ? population[state.year] : territory);
+const groupMap = () => state.combined ? combinedGroups : state.modern ? regions : state.cliopatria ? cliopatriaGroups : historyGroups;
+const nameOf = key => displayPolityName(state.aliases[key] || data()[key][0]);
 function namesAt(lineageId, year, baseLabel) {
-  if (state.aliases[lineageId]) return [state.aliases[lineageId]];
+  if (state.aliases[lineageId]) return [displayPolityName(state.aliases[lineageId])];
   const active = [...new Set(atlas.periodNames
     .filter(period => period.lineageId===lineageId && period.startYear<=year && year<period.endYear)
-    .map(period => period.label))].sort((one,two) => one.localeCompare(two));
-  return active.length ? active : [baseLabel];
+    .map(period => displayPolityName(period.label)))].sort((one,two) => one.localeCompare(two));
+  return active.length ? active : [displayPolityName(baseLabel)];
 }
-const selectionKey = () => state.combined ? 'combinedExcluded' : state.modern ? 'modernExcluded' : state.people ? 'omitted' : 'excluded';
+const selectionKey = () => state.combined ? 'combinedExcluded' : state.modern ? 'modernExcluded' : state.cliopatria ? 'cliopatriaExcluded' : state.people ? 'omitted' : 'excluded';
 const hiddenKeys = () => state[selectionKey()];
 const yearText = year => `${Math.abs(year)}${year < 0 ? ' BCE' : year > 0 ? ' CE' : ''}`;
 const percent = () => state.scale === 'share';
@@ -384,20 +532,14 @@ const gutter=64, frameBox=byId('frame'), track=byId('track'), stage=byId('stage'
 const overlay = byId('overlay'), octx = overlay.getContext('2d');
 const schedule = () => { frame ||= requestAnimationFrame(() => {frame=0; draw();}); };
 const smoothCache = {source:null, radius:-1, series:new Map()};
+const chartSmallCache={source:null,groups:null,signature:'',peaks:null};
 function smoothed(key) {
   const source = data();
   if (smoothCache.source!==source || smoothCache.radius!==state.radius)
     Object.assign(smoothCache,{source,radius:state.radius,series:new Map()});
   let series = smoothCache.series.get(key);
   if (!series) {
-    const raw = source[key][1], radius = state.radius;
-    series = new Float64Array(raw.length);
-    let sum = 0, lower = 0, upper = 0;
-    for (let center=0; center<raw.length; center++) {
-      while (upper <= center+radius && upper < raw.length) sum += raw[upper++];
-      while (lower < center-radius) sum -= raw[lower++];
-      series[center] = sum<1e-9 ? 0 : sum/(upper-lower);
-    }
+    series = movingAverage(source[key][1],state.radius);
     smoothCache.series.set(key,series);
   }
   return series;
@@ -411,21 +553,18 @@ function highlight(key) {
   const from = snapshot() ? 12 : left;
   logical(octx);
   octx.save(); octx.beginPath(); octx.rect(from,topY,right-from,bottom-topY); octx.clip();
-  octx.fillStyle='#fafbf8b3'; octx.fillRect(from,topY,right-from,bottom-topY);
+  octx.fillStyle=`${chartTheme().background}b3`; octx.fillRect(from,topY,right-from,bottom-topY);
   octx.fillStyle=colorOf(key); octx.fill(row.path); octx.restore();
   if (!row.label) return;
   drawLabel(octx,row.label,inkOn(colorOf(key)));
 }
-let logOffset = 50;
-const timeDistance = year => state.axis === 'log'
-  ? Math.log1p((state.end-year)/(last+logOffset-state.end))
-  : state.end-year;
+let logOffset = 50, currentTimeMapper;
+const timeDistance = year => 1-currentTimeMapper.fraction(year);
 // Logical space is always horizontal: time runs along x from `left`, values grow up from `bottom`.
-const fraction = year => 1 - timeDistance(year)/timeDistance(state.start);
+const fraction = year => currentTimeMapper.fraction(year);
 const xYear = year => left + total*fraction(year) - offset;
 function timeAt(pixel) {
-  const distance = (1-(pixel-left+offset)/total)*timeDistance(state.start);
-  return state.end - (state.axis === 'log' ? (last+logOffset-state.end)*Math.expm1(distance) : distance);
+  return currentTimeMapper.yearAt((pixel-left+offset)/total);
 }
 const logical = pen => isVertical
   ? pen.setTransform(0,ratio,-ratio,0,ratio*(bottom+gutter),0)
@@ -464,7 +603,7 @@ function zoomAt(factor, along=(left+right)/2) {
 const sans = getComputedStyle(document.body).getPropertyValue('--sans');
 function text(value, horizontal, vertical, align='left', font='13px sans-serif', limit=width, baseline='alphabetic') {
   ctx.save(); ctx.setTransform(ratio,0,0,ratio,0,0);
-  ctx.font=font.replace('sans-serif',sans); ctx.textAlign=align; ctx.textBaseline=baseline; ctx.fillStyle='#264944';
+  ctx.font=font.replace('sans-serif',sans); ctx.textAlign=align; ctx.textBaseline=baseline; ctx.fillStyle=chartTheme().ink;
   ctx.fillText(value,horizontal,vertical,limit); ctx.restore();
 }
 function drawPopulation() {
@@ -506,7 +645,7 @@ function drawArea() {
   for (const column of columns) column.year = years[(column.from+column.to-1)>>1];
   const positions = columns.map(column => xYear(column.year));
   const totals = columns.map(() => 0);
-  const layers = visible.map(key => {
+  let layers = visible.map(key => {
     const series = smoothed(key);
     const values = columns.map(({from,to},index) => {
       let sum = 0;
@@ -517,9 +656,7 @@ function drawArea() {
     });
     return {key,values};
   }).filter(layer => layer.values.some(value => value>0));
-  if (!layers.length) return empty('No data in this period','Show full timeline',()=>range(first,last));
-  plotColumns = columns.map((column,index) => ({x:positions[index],year:column.year}));
-  const steppedAt = index => index && stepped;
+  if (state.grouping==='regional') layers=aggregateAtlasLayers(layers,groupMap());
   // Scale over the whole selected period so scrolling never rescales the value axis.
   let maximum = 100;
   if (!percent()) {
@@ -530,6 +667,19 @@ function drawArea() {
     }
     maximum = sums.reduce((most,value) => Math.max(most,value),0)*1.04;
   }
+  if (state.grouping==='small') {
+    const source=data(),groups=groupMap();
+    const signature=JSON.stringify([visible,state.start,state.end,state.radius,state.scale]);
+    if (chartSmallCache.source!==source || chartSmallCache.groups!==groups || chartSmallCache.signature!==signature) {
+      const fullLayers=visible.map(key=>({key,values:smoothed(key)}));
+      const peaks=smallAtlasPeaksForRange(fullLayers,groups,years,state.start,state.end,state.scale,maximum,1.04,stepped);
+      Object.assign(chartSmallCache,{source,groups,signature,peaks});
+    }
+    layers=mergeSmallAtlasLayers(layers,smallAtlasPlan(chartSmallCache.peaks,state.smallThreshold));
+  }
+  if (!layers.length) return empty('No data in this period','Show full timeline',()=>range(first,last));
+  plotColumns = columns.map((column,index) => ({x:positions[index],year:column.year}));
+  const steppedAt = index => index && stepped;
   const yValue = value => bottom - value/maximum*(bottom-topY);
   logical(ctx);
   for (let tick=0; tick<=4; tick++) {
@@ -546,7 +696,7 @@ function drawArea() {
   };
   const from = Math.max(state.start,timeAt(left)), to = Math.min(state.end,timeAt(right));
   const ticks = new Set();
-  if (state.axis === 'log') {
+  if (state.axis !== 'linear') {
     for (let index=0; index<=tickCount; index++) {
       const pixel = left+index*gap;
       const local = Math.abs(timeAt(Math.max(left,pixel-gap/2))-timeAt(Math.min(right,pixel+gap/2)));
@@ -569,13 +719,26 @@ function drawArea() {
   const labels = [];
   const eventLayersActive = !state.modern && !state.combined && Object.values(state.eventLayers).some(Boolean);
   const groupBands = new Map();
-  ctx.save(); ctx.beginPath(); ctx.rect(left,topY,right-left,bottom-topY); ctx.clip();
-  for (const {key,values} of layers) {
-    const edge = values.map((value,index) => {
-      if (percent()) values[index] = totals[index] ? 100*value/totals[index] : 0;
-      return base[index] + yValue(values[index])-bottom;
+  const bands=layers.map(({key,values,region})=>{
+    const floor=base;
+    const edge=values.map((value,index)=>{
+      if (percent()) values[index]=totals[index] ? 100*value/totals[index] : 0;
+      return floor[index]+yValue(values[index])-bottom;
     });
-    const group=historyGroups[key];
+    base=edge;
+    return {key,values,region,edge,floor};
+  });
+  const boundaries=state.cornerRounding && positions.length>1
+    ? roundAtlasBoundaries(positions,[Array(columns.length).fill(bottom),...bands.map(band=>band.edge)],state.cornerRounding)
+    : null;
+  if (boundaries) bands.forEach((band,index)=>{
+    band.floor=boundaries[index];
+    band.edge=boundaries[index+1];
+  });
+  const slopes=boundaries ? atlasSafeSlopes(positions,boundaries) : null;
+  ctx.save(); ctx.beginPath(); ctx.rect(left,topY,right-left,bottom-topY); ctx.clip();
+  for (const [layerIndex,{key,values,region,edge,floor}] of bands.entries()) {
+    const group=groupMap()[key];
     if (eventLayersActive && group) {
       let band=groupBands.get(group);
       if (!band) {
@@ -584,23 +747,31 @@ function drawArea() {
       }
       for (let index=0; index<columns.length; index++) {
         band.top[index]=Math.min(band.top[index],edge[index]);
-        band.floor[index]=Math.max(band.floor[index],base[index]);
+        band.floor[index]=Math.max(band.floor[index],floor[index]);
       }
     }
-    const path = new Path2D();
-    edge.forEach((vertical,index) => {
-      if (steppedAt(index)) path.lineTo(positions[index],edge[index-1]);
-      path.lineTo(positions[index],vertical);
-    });
-    for (let index=base.length-1; index>=0; index--) {
-      path.lineTo(positions[index],base[index]);
-      if (steppedAt(index)) path.lineTo(positions[index],base[index-1]);
+    let path;
+    if (slopes) {
+      const upper=atlasBoundary(positions,edge,false,slopes[layerIndex+1],state.cornerRounding);
+      const lower=atlasBoundary(positions,floor,true,slopes[layerIndex],state.cornerRounding);
+      path=new Path2D(`${upper}L${lower.slice(1)}Z`);
+    } else {
+      path=new Path2D();
+      edge.forEach((vertical,index) => {
+        if (steppedAt(index)) path.lineTo(positions[index],edge[index-1]);
+        path.lineTo(positions[index],vertical);
+      });
+      for (let index=floor.length-1; index>=0; index--) {
+        path.lineTo(positions[index],floor[index]);
+        if (steppedAt(index)) path.lineTo(positions[index],floor[index-1]);
+      }
+      path.closePath();
     }
-    path.closePath(); ctx.fillStyle=colorOf(key); ctx.fill(path);
-    const rowLabels=state.names ? lineageLabelSpots(key,edge,base,positions) : [];
+    ctx.fillStyle=colorOf(key); ctx.fill(path);
+    const spot=region && state.names ? labelSpot(edge,floor,positions,region) : null;
+    const rowLabels=state.names ? (region ? (spot ? [spot] : []) : lineageLabelSpots(key,edge,floor,positions)) : [];
     for (const label of rowLabels) labels.push({key,...label});
-    hitRows.push({key,values,edge,path,label:rowLabels[0] ? {key,...rowLabels[0]} : null});
-    base=edge;
+    hitRows.push({key,values,edge,path,region,label:rowLabels[0] ? {key,...rowLabels[0]} : null});
   }
   ctx.restore();
   for (const label of labels) drawLabel(ctx,label,inkOn(colorOf(label.key)));
@@ -617,9 +788,9 @@ function drawLabel(pen, {x,y,size,lines,vertical}, color) {
 }
 // Tries one line, then two lines, then rotated text until a label-sized box fits inside the band.
 function labelSpot(top, floor, positions, label) {
-  const words = label.split(' '), middle = Math.ceil(words.length/2);
+  const wrapped=wrapAtlasLabel(label);
   const upright = [[13,[label]],[11,[label]]];
-  if (words.length>1) upright.push([11,[words.slice(0,middle).join(' '),words.slice(middle).join(' ')]]);
+  if (wrapped) upright.push([11,wrapped]);
   // `vertical` is in logical space, so upright screen text in vertical layout is logically vertical.
   const variants = [...upright.map(variant => [...variant,isVertical]),[12,[label],!isVertical],[10,[label],!isVertical]];
   for (const [size,lines,vertical] of variants) {
@@ -724,9 +895,9 @@ function drawEventLabel(label) {
   ctx.textAlign='center'; ctx.textBaseline='middle';
   const textWidth=Math.max(...label.lines.map(line => ctx.measureText(line).width));
   const textHeight=label.lines.length*(label.size+2);
-  ctx.fillStyle='rgba(250,246,233,.9)';
+  ctx.fillStyle=`${chartTheme().background}e6`;
   ctx.fillRect(-textWidth/2-3,-textHeight/2-2,textWidth+6,textHeight+4);
-  ctx.fillStyle='#163b37';
+  ctx.fillStyle=chartTheme().ink;
   label.lines.forEach((line,index) =>
     ctx.fillText(line,0,(index-(label.lines.length-1)/2)*(label.size+2)));
   ctx.restore();
@@ -754,9 +925,9 @@ function drawEvents(groupBands,columns,areaLabels) {
     let nearest=0;
     for (let index=1; index<columns.length; index++)
       if (Math.abs(columns[index].x-targetX)<Math.abs(columns[nearest].x-targetX)) nearest=index;
-    const words=event.label.split(/\s+/), middle=Math.ceil(words.length/2);
+    const wrapped=wrapAtlasLabel(event.label);
     const variants=[event.label];
-    if (words.length>1) variants.push(`${words.slice(0,middle).join(' ')}\n${words.slice(middle).join(' ')}`);
+    if (wrapped) variants.push(wrapped.join('\n'));
     const screenVertical=state.eventTextOrientation==='vertical';
     const colorKey=groupKeys.find(key => historyGroups[key]===event.regionGroup);
     let placed=false;
@@ -818,13 +989,49 @@ function updateEventList(statuses=new Map()) {
     button.title=`Source cells: ${event.sourceCells.join(', ')}`;
     button.onclick=()=>{
       const padding=Math.max(2,(event.endYear-event.startYear)*0.25);
-      range(Math.max(first,event.startYear-padding),Math.min(last,event.endYear+padding));
+      jumpToPeriod(Math.max(first,event.startYear-padding),Math.min(last,event.endYear+padding));
     };
     detail.textContent=`${yearText(event.startYear)}–${yearText(event.endYear)} · ${event.sourceSections.join(', ')} · ${statuses.get(event.id)||'Placement pending'}`;
     item.append(button,detail); list.append(item);
   }
 }
 const svgNamespace='http://www.w3.org/2000/svg';
+function displayPolityName(value) {
+  let name=value.trim();
+  while (name.startsWith('(') && name.endsWith(')')) {
+    let depth=0, enclosing=true;
+    for (let index=0; index<name.length; index++) {
+      if (name[index]==='(') depth++;
+      if (name[index]===')') depth--;
+      if (depth<0 || (depth===0 && index<name.length-1)) { enclosing=false; break; }
+    }
+    if (!enclosing || depth!==0 || !name.slice(1,-1).trim()) break;
+    name=name.slice(1,-1).trim();
+  }
+  return name;
+}
+function movingAverage(raw,radius) {
+  const series=new Float64Array(raw.length);
+  const whole=Math.floor(radius), fraction=radius-whole;
+  let sum=0,lower=0,upper=0;
+  for (let center=0; center<raw.length; center++) {
+    while (upper<=center+whole && upper<raw.length) sum+=raw[upper++];
+    while (lower<center-whole) sum-=raw[lower++];
+    // Fractional edge samples let the print window span whole years at any sampling interval.
+    const edgeSum=fraction*((lower>0 ? raw[lower-1] : 0)+(upper<raw.length ? raw[upper] : 0));
+    const edgeCount=fraction*((lower>0 ? 1 : 0)+(upper<raw.length ? 1 : 0));
+    const total=sum+edgeSum;
+    series[center]=total<1e-9 ? 0 : total/(upper-lower+edgeCount);
+  }
+  return series;
+}
+const atlasPalettes={
+  default:{background:'#f6eedc',ink:'#163b37'},
+  provided:{background:'#f6eedc',ink:'#163b37'},
+  earth:{anchors:['#a84f38','#687c4e','#b78e58','#647575','#b77f70'],background:'#f5ecd7',ink:'#3b3028'},
+  ocean:{anchors:['#276878','#4f8e8a','#6997ad','#b59566','#826d89'],background:'#edf2ea',ink:'#183f4a'},
+  dusk:{anchors:['#a95656','#718267','#727b9b','#c39b58','#9d7185'],background:'#f3e7df',ink:'#3b2e3c'},
+};
 function svgElement(name, attributes={}) {
   const element=document.createElementNS(svgNamespace,name);
   for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,String(value));
@@ -836,194 +1043,847 @@ function svgText(parent,value,attributes={}) {
   parent.append(element);
   return element;
 }
-function buildAtlasSvg(options) {
-  const {startYear,endYear,widthMm,heightMm,palette,textOrientation,eventLayers}=options;
-  if (!Number.isInteger(startYear) || !Number.isInteger(endYear) ||
-      startYear<first || endYear>last || endYear<=startYear)
-    throw new RangeError(`Choose whole years from ${yearText(first)} through ${yearText(last)}.`);
+function wrapAtlasLabel(label) {
+  const words=label.trim().split(/\s+/);
+  if (words.length<2) return null;
+  const middle=Math.ceil(words.length/2);
+  const first=words.slice(0,middle).join(' ').replace(/\s*·\s*$/,'').trim();
+  const second=words.slice(middle).join(' ').replace(/^\s*·\s*/,'').trim();
+  return first && second ? [first,second] : null;
+}
+const atlasDateFontSize=4.8;
+function drawAtlasCredit(svg,width,height,dataset,events=false) {
+  const data=dataset==='cliopatria' ? 'Cliopatria (CC BY 4.0)' :
+    dataset==='modern' ? 'World Bank' : dataset==='combined' ? 'Histomap extraction & World Bank' :
+    dataset==='snapshot' ? 'Wikipedia population estimates' : 'Histomap extraction';
+  const credit=`Data: ${data}${events ? ' · Events: World History Encyclopedia (worldhistory.org, CC BY-NC-SA; positions ±25 years)' : ''} · github.com/abacaxineraa/timelines`;
+  ctx.font=`400 3px 'Roboto Condensed'`;
+  const maxWidth=width-28;
+  svgText(svg,credit,{class:'poster-credit',x:width-14,y:height-13,'text-anchor':'end','font-size':3,
+    ...(ctx.measureText(credit).width>maxWidth ? {textLength:maxWidth,lengthAdjust:'spacingAndGlyphs'} : {})});
+}
+function drawPosterFrame(svg,width,height,ink) {
+  for (const [inset,strokeWidth] of [[7,.6],[9,.2]])
+    svg.append(svgElement('rect',{class:'poster-border',x:inset,y:inset,
+      width:width-2*inset,height:height-2*inset,
+      fill:'none',stroke:ink,'stroke-width':strokeWidth,opacity:.7}));
+}
+function orderAtlasKeys(keys,groups) {
+  const regionOrder=new Map([...new Set(keys.map(key=>groups[key]))].map((group,index)=>[group,index]));
+  const successors=['clio:Tsardom of Russia','clio:Russian Empire',
+    'clio:Union of Soviet Socialist Republics','clio:Russian Federation'];
+  return [...keys].sort((a,b)=>{
+    const region=regionOrder.get(groups[a])-regionOrder.get(groups[b]);
+    if (region) return region;
+    const aIndex=successors.indexOf(a), bIndex=successors.indexOf(b);
+    if (aIndex>=0 || bIndex>=0) return (aIndex<0 ? successors.length : aIndex)-(bIndex<0 ? successors.length : bIndex);
+    return 0;
+  });
+}
+function aggregateAtlasLayers(layers,groups) {
+  const grouped=new Map();
+  for (const layer of layers) {
+    const region=groups[layer.key] || 'Unspecified';
+    let target=grouped.get(region);
+    if (!target) {
+      target={key:layer.key,region,values:Array(layer.values.length).fill(0)};
+      grouped.set(region,target);
+    }
+    layer.values.forEach((value,index)=>{target.values[index]+=value;});
+  }
+  return [...grouped.values()];
+}
+function aggregateGrouping(mode) {
+  return mode==='aggregates' || mode==='small';
+}
+function atlasValueAt(values,year,years,stepped) {
+  const position=(year-years[0])/(years[1]-years[0]);
+  const lower=Math.max(0,Math.min(values.length-1,Math.floor(position)));
+  if (stepped || lower===values.length-1) return values[lower];
+  return values[lower]+(values[lower+1]-values[lower])*(position-lower);
+}
+function atlasRangeSamples(layers,years,start,end,stepped) {
+  const samples=[start,...years.filter(year=>year>start && year<end),end];
+  return layers.map(layer=>({key:layer.key,
+    values:Float64Array.from(samples,year=>atlasValueAt(layer.values,year,years,stepped))}));
+}
+function smallAtlasPeaks(layers,groups,scale,floor,padding) {
+  if (!layers.length) return [];
+  const totals=new Float64Array(layers[0].values.length);
+  for (const layer of layers)
+    layer.values.forEach((value,index)=>{totals[index]+=value;});
+  let maximum=floor;
+  for (const total of totals) maximum=Math.max(maximum,total*padding);
+  return layers.map(layer=>{
+    let peak=0, present=false;
+    layer.values.forEach((value,index)=>{
+      if (value>0) present=true;
+      const denominator=scale==='share' ? totals[index] : maximum;
+      if (denominator>0) peak=Math.max(peak,100*value/denominator);
+    });
+    return {key:layer.key,region:groups[layer.key] || 'Unspecified',peak,present};
+  });
+}
+function smallAtlasPlan(peaks,threshold) {
+  const plan=new Map(), candidates=new Map();
+  for (const {key,region,peak,present} of peaks) {
+    if (!present || peak>=threshold) continue;
+    if (!candidates.has(region)) candidates.set(region,[]);
+    candidates.get(region).push(key);
+  }
+  for (const [region,keys] of candidates) {
+    if (keys.length<2) continue;
+    const label=region==='Europe' ? 'Other European states' :
+      `Other states · ${region==='Egypt & Africa' ? 'Africa' : region}`;
+    for (const key of keys) plan.set(key,{key:keys[0],label});
+  }
+  return plan;
+}
+function smallAtlasPeaksForRange(layers,groups,years,start,end,scale,floor,padding,stepped) {
+  return smallAtlasPeaks(atlasRangeSamples(layers,years,start,end,stepped),groups,scale,floor,padding);
+}
+function mergeSmallAtlasLayers(layers,plan) {
+  const merged=[], byKey=new Map();
+  for (const layer of layers) {
+    const group=plan.get(layer.key);
+    if (!group) {
+      merged.push(layer);
+      continue;
+    }
+    let target=byKey.get(group.key);
+    if (!target) {
+      target={key:group.key,region:group.label,label:group.label,values:Array(layer.values.length).fill(0)};
+      byKey.set(group.key,target);
+      merged.push(target);
+    }
+    layer.values.forEach((value,index)=>{target.values[index]+=value;});
+  }
+  return merged;
+}
+function cliopatriaAggregateSelection(raw,individual,memberships,selectedKeys) {
+  const selected=new Set(selectedKeys), children=new Map();
+  for (const [name,intervals] of Object.entries(memberships)) {
+    for (const [, ,parent] of intervals) {
+      if (!children.has(parent)) children.set(parent,new Set());
+      children.get(parent).add(name);
+    }
+  }
+  function selectedFamily(name,seen) {
+    if (seen.has(name)) return false;
+    const members=children.get(name);
+    if (!members?.size) return selected.has(`clio:${name}`);
+    const next=new Set(seen); next.add(name);
+    return [...members].every(member=>selectedFamily(member,next));
+  }
+  const parents=Object.keys(raw).filter(key=>!individual[key] &&
+    selectedFamily(key.slice('clio:'.length),new Set()));
+  return [...selectedKeys,...parents];
+}
+function groupCliopatriaSeries(raw,individual,memberships,selectedKeys,mode,firstYear) {
+  const selected=new Set(selectedKeys), result={};
+  function hasSelectedAncestor(name,year,seen) {
+    if (seen.has(name)) return false;
+    seen.add(name);
+    for (const [start,end,parent] of memberships[name] || []) {
+      const parentKey=`clio:${parent}`;
+      if (year<start || year>end || !raw[parentKey]?.[1][year-firstYear]) continue;
+      if (selected.has(parentKey) || hasSelectedAncestor(parent,year,seen)) return true;
+    }
+    return false;
+  }
+  for (const key of selectedKeys) {
+    const source=individual[key] || (mode==='aggregates' ? raw[key] : null);
+    if (!source) continue;
+    const name=key.slice('clio:'.length);
+    if (mode!=='aggregates' || !memberships[name]?.length) {
+      result[key]=source;
+      continue;
+    }
+    const values=source[1].slice();
+    for (const [start,end] of memberships[name]) {
+      for (let year=Math.max(start,firstYear); year<=Math.min(end,firstYear+values.length-1); year++) {
+        if (values[year-firstYear]>0 && hasSelectedAncestor(name,year,new Set())) values[year-firstYear]=0;
+      }
+    }
+    result[key]=[source[0],values];
+  }
+  if (mode==='aggregates') {
+    for (const key of selectedKeys) {
+      if (!result[key] || individual[key]) continue;
+      const label=displayPolityName(result[key][0]);
+      for (const member of selectedKeys) {
+        if (!individual[member] || !result[member] || displayPolityName(result[member][0])!==label) continue;
+        const combined=result[key][1].slice(), values=result[member][1];
+        values.forEach((value,index)=>{combined[index]+=value;});
+        result[key]=[result[key][0],combined];
+        result[member]=[result[member][0],new Float32Array(values.length)];
+      }
+    }
+  }
+  return result;
+}
+function createEventTimeMapper(start,end,events,years,source,keys) {
+  const count=Math.min(100,Math.max(1,Math.ceil(end-start)));
+  const eventCounts=Array(count).fill(0), changes=Array(count).fill(0), totals=Array(count).fill(0);
+  const bin=year=>Math.max(0,Math.min(count-1,Math.floor((year-start)/(end-start)*count)));
+  for (const event of events) {
+    if (event.endYear<start || event.startYear>end) continue;
+    eventCounts[bin((Math.max(start,event.startYear)+Math.min(end,event.endYear))/2)]++;
+  }
+  for (const key of keys) {
+    const values=source[key][1];
+    for (let index=1; index<years.length; index++) {
+      if (years[index]<start || years[index]>end) continue;
+      const position=bin(years[index]);
+      changes[position]+=Math.abs(values[index]-values[index-1]);
+      totals[position]+=Math.max(0,values[index],values[index-1]);
+    }
+  }
+  const activity=changes.map((change,index)=>totals[index] ? change/totals[index] : 0);
+  const smooth=values=>values.map((_,index)=>{
+    let sum=0,weight=0;
+    for (let delta=-2; delta<=2; delta++) {
+      if (index+delta<0 || index+delta>=count) continue;
+      const factor=3-Math.abs(delta);
+      sum+=values[index+delta]*factor; weight+=factor;
+    }
+    return sum/weight;
+  });
+  const eventSignal=smooth(eventCounts), changeSignal=smooth(activity);
+  const maxEvents=Math.max(...eventSignal), maxChanges=Math.max(...changeSignal);
+  const cumulative=[0];
+  for (let index=0; index<count; index++) {
+    const signal=(maxEvents ? eventSignal[index]/maxEvents : 0)+(maxChanges ? changeSignal[index]/maxChanges : 0);
+    cumulative.push(cumulative[index]+1+2*signal);
+  }
+  const total=cumulative[count];
+  return {
+    fraction:year=>{
+      const position=(year-start)/(end-start)*count;
+      const index=Math.max(0,Math.min(count-1,Math.floor(position)));
+      return (cumulative[index]+(position-index)*(cumulative[index+1]-cumulative[index]))/total;
+    },
+    yearAt:fraction=>{
+      const value=fraction*total;
+      let low=0,high=count-1;
+      while (low<high) {
+        const mid=Math.floor((low+high+1)/2);
+        if (cumulative[mid]<=value) low=mid; else high=mid-1;
+      }
+      return start+(low+(value-cumulative[low])/(cumulative[low+1]-cumulative[low]))/count*(end-start);
+    },
+  };
+}
+function earthBandColors(keys,amounts,anchors) {
+  const neighbors=keys.map(()=>new Set());
+  for (let sample=0; sample<amounts[0].length; sample++) {
+    let previous=-1;
+    for (let index=0; index<keys.length; index++) {
+      if (amounts[index][sample]<=1e-9) continue;
+      if (previous>=0) {
+        neighbors[index].add(previous);
+        neighbors[previous].add(index);
+      }
+      previous=index;
+    }
+  }
+  const assigned=[];
+  return Object.fromEntries(keys.map((key,index)=>{
+    const used=new Set([...neighbors[index]].filter(other=>other<index).map(other=>assigned[other]));
+    let candidate=index%anchors.length;
+    while (used.has(candidate)) candidate++;
+    assigned.push(candidate);
+    const anchor=anchors[candidate%anchors.length];
+    return [key,candidate<anchors.length ? anchor : relatedShade(anchor,Math.floor(candidate/anchors.length))];
+  }));
+}
+function chartPaletteColors(keys,amounts,groups,theme,earth,cliopatria=false) {
+  if (earth) return earthBandColors(keys,amounts,theme.anchors);
+  const groupOrder=new Map([...new Set(keys.map(key=>groups[key]))].map((group,index)=>[group,index]));
+  const members={};
+  return Object.fromEntries(keys.map((key,index)=>{
+    const group=groups[key], member=members[group] || 0;
+    members[group]=member+1;
+    const anchor=theme.anchors[(cliopatria ? index : groupOrder.get(group))%theme.anchors.length];
+    return [key,member===0 || cliopatria ? anchor : relatedShade(anchor,member)];
+  }));
+}
+function createTimeMapper(start,end,axis,focusOffset,lastYear) {
+  if (!(end>start) || !['linear','log'].includes(axis) || !(focusOffset>0))
+    throw new RangeError('Choose a valid time axis.');
+  if (axis==='linear') return {
+    fraction:year=>(year-start)/(end-start),
+    yearAt:fraction=>start+fraction*(end-start),
+  };
+  const base=lastYear+focusOffset-end;
+  const span=Math.log1p((end-start)/base);
+  return {
+    fraction:year=>1-Math.log1p((end-year)/base)/span,
+    yearAt:fraction=>end-base*Math.expm1((1-fraction)*span),
+  };
+}
+function periodViewport(mapper,start,end) {
+  const from=mapper.fraction(start), to=mapper.fraction(end);
+  const zoom=Math.min(256,Math.max(1,1/(to-from)));
+  return {zoom,offset:Math.max(0,Math.min(1-1/zoom,(from+to)/2-.5/zoom))};
+}
+function atlasSlopes(positions,values) {
+  const secants=positions.slice(1).map((position,index)=>
+    (values[index+1]-values[index])/(position-positions[index]));
+  return positions.map((_,index)=>{
+    if (!index) return secants[0] || 0;
+    if (index===positions.length-1) return secants.at(-1) || 0;
+    const before=secants[index-1], after=secants[index];
+    if (before*after<=0) return 0;
+    const left=positions[index]-positions[index-1], right=positions[index+1]-positions[index];
+    return (3*(left+right))/((2*right+left)/before+(right+2*left)/after);
+  });
+}
+function roundAtlasBoundaries(positions,boundaries,rounding) {
+  if (!rounding || positions.length<3) return boundaries;
+  const radius=12*rounding/100, lastIndex=positions.length-1;
+  const rounded=boundaries.map(values=>{
+    const integral=new Float64Array(positions.length);
+    for (let index=1; index<positions.length; index++)
+      integral[index]=integral[index-1]+(values[index-1]+values[index])*(positions[index]-positions[index-1])/2;
+    const result=values.slice();
+    let left=0,right=0;
+    const areaAt=(index,x)=>{
+      const width=x-positions[index];
+      if (!width || index===lastIndex) return integral[index];
+      const fraction=width/(positions[index+1]-positions[index]);
+      return integral[index]+width*(values[index]+(values[index+1]-values[index])*fraction/2);
+    };
+    for (let index=1; index<lastIndex; index++) {
+      const from=Math.max(positions[0],positions[index]-radius);
+      const to=Math.min(positions[lastIndex],positions[index]+radius);
+      while (left<lastIndex && positions[left+1]<from) left++;
+      while (right<lastIndex && positions[right+1]<to) right++;
+      result[index]=(areaAt(right,to)-areaAt(left,from))/(to-from);
+    }
+    return result;
+  });
+  for (let band=1; band<rounded.length; band++)
+    for (let index=0; index<positions.length; index++)
+      rounded[band][index]=Math.min(rounded[band][index],rounded[band-1][index]);
+  return rounded;
+}
+function atlasSafeSlopes(positions,boundaries) {
+  const slopes=boundaries.map(values=>atlasSlopes(positions,values));
+  for (let index=0; index<positions.length; index++) {
+    let factor=1;
+    for (let band=1; band<boundaries.length; band++) {
+      const gap=Math.max(0,boundaries[band-1][index]-boundaries[band][index]);
+      const delta=slopes[band-1][index]-slopes[band][index];
+      if (delta<0 && index<positions.length-1)
+        factor=Math.min(factor,3*gap/(-delta*(positions[index+1]-positions[index])));
+      if (delta>0 && index>0)
+        factor=Math.min(factor,3*gap/(delta*(positions[index]-positions[index-1])));
+    }
+    if (factor<1) for (const slope of slopes) slope[index]*=factor;
+  }
+  return slopes;
+}
+function atlasBoundary(positions,values,reverse=false,slopes=null,rounding=100,stepped=false) {
+  if (rounding && !slopes) slopes=atlasSlopes(positions,values);
+  const indexes=Array.from(positions.keys());
+  if (reverse) indexes.reverse();
+  const number=value=>Number(value.toFixed(3));
+  const point=index=>`${number(positions[index])},${number(values[index])}`;
+  let path=`M${point(indexes[0])}`;
+  for (let offset=1; offset<indexes.length; offset++) {
+    const previous=indexes[offset-1], index=indexes[offset];
+    if (stepped) {
+      path+=reverse ? `V${number(values[index])}H${number(positions[index])}`
+        : `H${number(positions[index])}V${number(values[index])}`;
+      continue;
+    }
+    if (!rounding) {
+      path+=`L${point(index)}`;
+      continue;
+    }
+    const start=positions[previous], end=positions[index], delta=(end-start)/3;
+    const straight=(values[index]-values[previous])/3, strength=rounding/100;
+    const one=values[previous]+(1-strength)*straight+strength*delta*slopes[previous];
+    const two=values[index]-(1-strength)*straight-strength*delta*slopes[index];
+    path+=`C${number(start+delta)},${number(one)} ${number(end-delta)},${number(two)} ${point(index)}`;
+  }
+  return path;
+}
+function* atlasCandidateIndexes(times,positions,minYear,maxYear,preferredX,xMin,xMax,halfSpan,maxShift) {
+  const lowerBound=(array,value)=>{
+    let low=0,high=array.length;
+    while (low<high) {
+      const middle=(low+high)>>1;
+      if (array[middle]<value) low=middle+1; else high=middle;
+    }
+    return low;
+  };
+  const minX=Math.max(xMin+halfSpan,preferredX-maxShift);
+  const maxX=Math.min(xMax-halfSpan,preferredX+maxShift);
+  const start=Math.max(lowerBound(times,minYear),lowerBound(positions,minX));
+  const end=Math.min(lowerBound(times,maxYear+Number.EPSILON*Math.max(1,Math.abs(maxYear))),
+    lowerBound(positions,maxX+Number.EPSILON*Math.max(1,Math.abs(maxX))));
+  let right=Math.max(start,Math.min(end,lowerBound(positions,preferredX))),left=right-1;
+  while (left>=start || right<end) {
+    if (left>=start && (right>=end || preferredX-positions[left]<=positions[right]-preferredX))
+      yield left--;
+    else yield right++;
+  }
+}
+function buildAtlasSnapshotSvg(options) {
+  const {widthMm,heightMm,palette,snapshotYear}=options;
+  const source=population[snapshotYear];
+  if (!source) throw new RangeError('Choose an available population snapshot.');
   if (!Number.isFinite(widthMm) || !Number.isFinite(heightMm) ||
-      widthMm<400 || widthMm>2400 || heightMm<350 || heightMm>1800)
-    throw new RangeError('Print dimensions must be between 400–2400 mm wide and 350–1800 mm high.');
-  if (palette!=='default' && palette!=='provided') throw new RangeError('Choose a supported palette.');
-  if (textOrientation!=='horizontal' && textOrientation!=='vertical')
-    throw new RangeError('Choose horizontal or vertical text.');
+      widthMm<400 || heightMm<350 || widthMm>10000 || heightMm>10000)
+    throw new RangeError('Choose a page between 400 × 350 mm and 10000 × 10000 mm.');
+  const theme=palette==='custom' ? options.customPalette : atlasPalettes[palette];
+  if (!theme || !/^#[0-9a-f]{6}$/i.test(theme.background) || !/^#[0-9a-f]{6}$/i.test(theme.ink) ||
+      (palette==='custom' && (!Array.isArray(theme.anchors) || theme.anchors.length!==5)) ||
+      (theme.anchors && theme.anchors.some(color=>!/^#[0-9a-f]{6}$/i.test(color))))
+    throw new RangeError('Choose a supported palette with valid colors.');
+  const selected=options.selectedKeys || Object.keys(source);
+  if (!selected.length || selected.some(key=>!Object.hasOwn(source,key)))
+    throw new RangeError('Select at least one polity from this population snapshot.');
+  if (!['amount','share'].includes(options.scale || 'amount')) throw new RangeError('Choose a supported measure.');
+  const rows=selected.map(key=>{
+    const [label,low,high]=source[key];
+    return {key,label:displayPolityName(options.aliases?.[key] || label),low,high,value:(low+high)/2};
+  }).sort((a,b)=>b.value-a.value);
+  const total=rows.reduce((sum,row)=>sum+row.value,0);
+  const maximum=options.scale==='share' ? total : rows[0].value;
+  const svg=svgElement('svg',{
+    xmlns:svgNamespace,width:`${widthMm}mm`,height:`${heightMm}mm`,
+    viewBox:`0 0 ${widthMm} ${heightMm}`,role:'img','aria-labelledby':'atlasSvgTitle atlasSvgDescription',
+  });
+  const title=svgElement('title',{id:'atlasSvgTitle'});
+  title.textContent=`Population estimates, ${yearText(snapshotYear)}`;
+  const description=svgElement('desc',{id:'atlasSvgDescription'});
+  description.textContent='Historical population snapshot; bars use estimate midpoints and shares use selected polities only.';
+  const licenses=svgElement('metadata',{id:'fontLicenses'});
+  licenses.textContent=JSON.stringify(atlasFontLicenses);
+  const style=svgElement('style');
+  style.textContent=`@font-face{font-family:"Bodoni Moda";src:url(data:font/woff2;base64,${atlasFontData.bodoni}) format("woff2");font-weight:400 900}
+@font-face{font-family:"Cinzel";src:url(data:font/ttf;base64,${atlasFontData.cinzel}) format("truetype");font-weight:400 900}
+@font-face{font-family:"Roboto Condensed";src:url(data:font/woff2;base64,${atlasFontData.condensed}) format("woff2");font-weight:300 700}
+text{fill:${theme.ink};font-family:"Roboto Condensed",Arial,sans-serif}
+.title{font-family:"Cinzel",Georgia,serif;font-weight:700}`;
+  svg.append(title,description,licenses,style);
+  svg.append(svgElement('rect',{x:0,y:0,width:widthMm,height:heightMm,fill:theme.background}));
+  drawPosterFrame(svg,widthMm,heightMm,theme.ink);
+  const left=widthMm*.085, right=widthMm-18, rowHeight=(heightMm-100)/rows.length;
+  const fontSize=Math.max(2.5,Math.min(6,rowHeight*.3));
+  const heading=atlasHeading(options.titleAlignment,left,right);
+  drawAtlasTitle(svg,heading,left,right,theme.ink);
+  svgText(svg,`Population · ${yearText(snapshotYear)} · ${options.scale==='share'?'Share of selection':'Millions'}`,{
+    ...heading,y:51,'font-size':5.5,
+  });
+  const baseColors=palette==='provided' ? providedColors : colors;
+  rows.forEach((row,index)=>{
+    const y=70+index*rowHeight, barHeight=Math.min(8,rowHeight*.3);
+    const color=theme.anchors ? theme.anchors[index%theme.anchors.length] : baseColors[row.key];
+    const value=options.scale==='share'
+      ? `${Number((100*row.value/total).toFixed(2))}%`
+      : row.low===row.high ? `${row.value} M` : `${row.low}–${row.high} M`;
+    if (options.names!==false) svgText(svg,row.label,{x:left,y,'font-size':fontSize});
+    svgText(svg,value,{x:right,y,'text-anchor':'end','font-size':fontSize});
+    svg.append(svgElement('rect',{class:'snapshot-bar',x:left,y:y+2,
+      width:(right-left)*row.value/maximum,height:barHeight,fill:color}));
+  });
+  drawAtlasCredit(svg,widthMm,heightMm,'snapshot');
+  svg.setAttribute('data-crowded-count','0');
+  svg.setAttribute('data-crowded-labels','[]');
+  svg.setAttribute('data-placed-labels',JSON.stringify(options.names===false ? [] : rows.map(row=>row.label)));
+  if (options.preview) svg.setAttribute('data-preview','true');
+  return svg;
+}
+function drawAtlasTitle(parent,heading,left,right,ink) {
+  const label='Atlas of civilizations', width=right-left;
+  ctx.font='700 24px "Cinzel"';
+  const measured=ctx.measureText(label).width+label.length*.2;
+  const size=measured>width*.94 ? 24*width*.94/measured : 24;
+  const titleWidth=measured*size/24;
+  svgText(parent,label,{...heading,y:34,class:'title','font-size':size});
+  if (heading['text-anchor']!=='middle') return;
+  const gap=5,y=28,mid=(left+right)/2;
+  for (const [x1,x2] of [[left,mid-titleWidth/2-gap],[mid+titleWidth/2+gap,right]]) {
+    if (x2-x1>3) parent.append(svgElement('line',{class:'title-rule',x1,x2,y1:y,y2:y,
+      stroke:ink,'stroke-width':.35,opacity:.7}));
+  }
+}
+function atlasHeading(alignment='center',left,right) {
+  if (!['left','center','right'].includes(alignment))
+    throw new RangeError('Choose a supported title alignment.');
+  return {
+    x:alignment==='left' ? left : alignment==='right' ? right : (left+right)/2,
+    'text-anchor':alignment==='left' ? 'start' : alignment==='right' ? 'end' : 'middle',
+  };
+}
+const atlasPreviewSmoothCache={source:null,radius:-1,series:new Map()};
+const atlasPreviewGroupCache={raw:null,individual:null,memberships:null,signature:'',references:[],source:null};
+const atlasPreviewSmallCache={source:null,groups:null,years:null,signature:'',references:[],peaks:null};
+function sameAtlasReferences(one,two) {
+  return one.length===two.length && one.every((value,index)=>value===two[index]);
+}
+function buildAtlasSvg(options) {
+  if (options.dataset==='snapshot') return buildAtlasSnapshotSvg(options);
+  const {startYear,endYear,palette,textOrientation,eventLayers}=options;
+  const physicalWidth=options.widthMm, physicalHeight=options.heightMm;
+  const timeOrientation=options.timeOrientation || 'horizontal';
+  const verticalTime=timeOrientation==='vertical';
+  const widthMm=verticalTime ? physicalHeight : physicalWidth;
+  const heightMm=verticalTime ? physicalWidth : physicalHeight;
+  const scale=options.scale || 'amount';
+  const smoothRadius=options.smoothRadius ?? 0, cornerRounding=options.cornerRounding ?? 100;
+  if (!Number.isFinite(smoothRadius) || smoothRadius<0 || smoothRadius>50 ||
+      !Number.isFinite(cornerRounding) || cornerRounding<0 || cornerRounding>100)
+    throw new RangeError('Choose valid moving-average and corner-rounding settings.');
+  const cliopatria=options.dataset==='cliopatria';
+  const combined=options.dataset==='combined', modern=options.dataset==='modern';
+  const populationMetric=modern && options.metric==='population';
+  const rawSource=cliopatria ? cliopatriaData : combined ? combinedAreas
+    : modern ? (populationMetric ? countryPeople : countryAreas) : territory;
+  const groups=cliopatria ? cliopatriaGroups : combined ? combinedGroups : modern ? regions : historyGroups;
+  const sourceYears=cliopatria ? cliopatriaYears : modern ? modernYears : historyYears;
+  const selectedKeys=options.selectedKeys || Object.keys(rawSource);
+  const grouping=options.grouping || (options.aggregateRegions ? 'regional' : 'individual');
+  const aggregateRegions=grouping==='regional';
+  const smallThreshold=options.smallThreshold ?? 2;
+  if (grouping==='small' && (!Number.isFinite(smallThreshold) || smallThreshold<0 || smallThreshold>10))
+    throw new RangeError('Choose a small-band threshold between 0% and 10%.');
+  const clioMode=grouping==='small' ? 'aggregates' : grouping;
+  let source=rawSource;
+  if (cliopatria) {
+    const memberships=atlas.cliopatriaMemberships || {};
+    const signature=JSON.stringify([selectedKeys,clioMode]);
+    const references=selectedKeys.flatMap(key=>[cliopatriaData[key]?.[1],cliopatriaIndividualData[key]?.[1]]);
+    if (options.preview && atlasPreviewGroupCache.raw===cliopatriaData &&
+        atlasPreviewGroupCache.individual===cliopatriaIndividualData &&
+        atlasPreviewGroupCache.memberships===memberships && atlasPreviewGroupCache.signature===signature &&
+        sameAtlasReferences(atlasPreviewGroupCache.references,references)) {
+      source=atlasPreviewGroupCache.source;
+    } else {
+      source=groupCliopatriaSeries(cliopatriaData,cliopatriaIndividualData,memberships,selectedKeys,clioMode,cliopatriaYears[0]);
+      if (options.preview) Object.assign(atlasPreviewGroupCache,{raw:cliopatriaData,individual:cliopatriaIndividualData,
+        memberships,signature,references,source});
+    }
+  }
+  if (!Number.isInteger(startYear) || !Number.isInteger(endYear) ||
+      startYear<sourceYears[0] || endYear>sourceYears.at(-1) || endYear<=startYear)
+    throw new RangeError(`Choose whole years from ${yearText(sourceYears[0])} through ${yearText(sourceYears.at(-1))}.`);
+  if (!Number.isFinite(physicalWidth) || !Number.isFinite(physicalHeight) ||
+      widthMm<400 || widthMm>10000 || heightMm<350 || heightMm>10000)
+    throw new RangeError('Choose a page with a time-axis dimension of 400–10000 mm and a cross-axis dimension of 350–10000 mm.');
+  const theme=palette==='custom' ? options.customPalette : atlasPalettes[palette];
+  if (!theme || !/^#[0-9a-f]{6}$/i.test(theme.background) || !/^#[0-9a-f]{6}$/i.test(theme.ink) ||
+      (palette==='custom' && (!Array.isArray(theme.anchors) || theme.anchors.length!==5)) ||
+      (theme.anchors && theme.anchors.some(color=>!/^#[0-9a-f]{6}$/i.test(color))))
+    throw new RangeError('Choose a supported palette with valid colors.');
+  if (!['horizontal','vertical'].includes(timeOrientation)) throw new RangeError('Choose a supported time direction.');
+  if (!['amount','share'].includes(scale)) throw new RangeError('Choose a supported measure.');
+  if (!selectedKeys.length) throw new RangeError('Select at least one polity for the atlas.');
+  if (selectedKeys.some(key=>!Object.hasOwn(rawSource,key))) throw new RangeError('The selected polity is not in this dataset.');
+  if (!['horizontal','vertical','mixed'].includes(textOrientation))
+    throw new RangeError('Choose horizontal, vertical, or mixed text.');
   if (!eventLayers || ['regional','warsAndBattles','other'].some(layer=>typeof eventLayers[layer]!=='boolean'))
     throw new TypeError('Choose each event layer independently.');
 
-  const svg=svgElement('svg',{
+  const root=svgElement('svg',{
     xmlns:svgNamespace,
-    width:`${widthMm}mm`,
-    height:`${heightMm}mm`,
-    viewBox:`0 0 ${widthMm} ${heightMm}`,
+    width:`${physicalWidth}mm`,
+    height:`${physicalHeight}mm`,
+    viewBox:`0 0 ${physicalWidth} ${physicalHeight}`,
     role:'img',
     'aria-labelledby':'atlasSvgTitle atlasSvgDescription',
   });
   const title=svgElement('title',{id:'atlasSvgTitle'});
   title.textContent=`Atlas of civilizations, ${yearText(startYear)} to ${yearText(endYear)}`;
   const description=svgElement('desc',{id:'atlasSvgDescription'});
-  description.textContent='Historical territorial areas shown as vector bands, with period-specific polity names and selected historical events.';
+  description.textContent=cliopatria
+    ? `Cliopatria polity areas (CC BY 4.0). Regional assignments are approximate. ${grouping==='aggregates' || grouping==='small' ? 'Aggregate empires replace selected members; unrelated overlaps may remain.' : 'Shared land is divided equally between individual polities.'}`
+    : `${populationMetric ? 'Population estimates' : 'Territorial areas'} shown as vector bands.`;
   const fontLicense=svgElement('metadata',{id:'fontLicenses'});
   fontLicense.textContent=JSON.stringify(atlasFontLicenses);
-  svg.append(title,description,fontLicense);
+  root.append(title,description,fontLicense);
   const styles=svgElement('style');
   styles.textContent=`@font-face{font-family:"Bodoni Moda";src:url(data:font/woff2;base64,${atlasFontData.bodoni}) format("woff2");font-weight:400 900}
+@font-face{font-family:"Cinzel";src:url(data:font/ttf;base64,${atlasFontData.cinzel}) format("truetype");font-weight:400 900}
 @font-face{font-family:"Roboto Condensed";src:url(data:font/woff2;base64,${atlasFontData.condensed}) format("woff2");font-weight:300 700}
-text{fill:#163b37;font-family:"Roboto Condensed",Arial,sans-serif}
-.title{font-family:"Bodoni Moda",Georgia,serif;font-weight:900;letter-spacing:.2}
-.area{stroke:#f6eedc;stroke-width:.35;stroke-linejoin:round}`;
-  svg.append(styles);
-  svg.append(svgElement('rect',{x:0,y:0,width:widthMm,height:heightMm,fill:'#f6eedc'}));
-  const marginLeft=widthMm*0.085, right=widthMm-18;
-  const plotTop=78, plotBottom=heightMm-148;
+text{fill:${theme.ink};font-family:"Roboto Condensed",Arial,sans-serif}
+.title{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.2}
+.poster-subtitle{font-family:"Roboto Condensed",Arial,sans-serif;font-weight:600;letter-spacing:.45px}
+.date-tick{font-family:"Bodoni Moda",Georgia,serif;font-weight:600}
+.area{stroke:${theme.background};stroke-width:.2;stroke-linejoin:round}`;
+  root.append(styles);
+  root.append(svgElement('rect',{x:0,y:0,width:physicalWidth,height:physicalHeight,fill:theme.background}));
+  drawPosterFrame(root,physicalWidth,physicalHeight,theme.ink);
+  const svg=svgElement('g',{'data-time-orientation':timeOrientation});
+  if (verticalTime) svg.setAttribute('transform',`translate(${physicalWidth} 0) rotate(90)`);
+  root.append(svg);
+  const showLegend=options.showLegend===true;
+  const groupNames=[...new Set(selectedKeys.map(key=>groups[key]).filter(Boolean))];
+  const legendGroups=groupNames.filter(group=>group!=='Unspecified');
+  const plotTop=verticalTime ? 24 : 68, plotBottom=heightMm-(verticalTime ? 46 : 148);
+  const legendColumns=Math.max(1,Math.min(6,Math.floor((verticalTime ? plotBottom-plotTop : physicalWidth-36)/65)));
+  const legendRows=Math.ceil(legendGroups.length/legendColumns);
+  const marginLeft=verticalTime ? 75 : widthMm*0.085;
+  const right=widthMm-(verticalTime ? (showLegend && legendRows ? 30+legendRows*10 : 28) : 18);
   const plotWidth=right-marginLeft, plotHeight=plotBottom-plotTop;
   if (plotWidth<180 || plotHeight<120) throw new RangeError('Increase the print dimensions to fit the atlas layout.');
   const plotLeft=marginLeft;
-  const xAt=year=>plotLeft+(year-startYear)/(endYear-startYear)*plotWidth;
-  const groupNames=[...new Set(Object.values(historyGroups))];
-  const groupOrder=new Map(groupNames.map((name,index)=>[name,index]));
-  const keys=Object.keys(territory).filter(key=>historyGroups[key]).sort((one,two)=>
-    groupOrder.get(historyGroups[one])-groupOrder.get(historyGroups[two]));
+  const axis=options.axis || 'linear', focusOffset=options.focusOffset ?? 50;
+  if (!['linear','log','events'].includes(axis) || !Number.isFinite(focusOffset) || focusOffset<=0)
+    throw new RangeError('Choose a supported time axis and positive recent focus.');
+  let keys=orderAtlasKeys(selectedKeys.filter(key=>Object.hasOwn(source,key) && groups[key]),groups);
+  if (!keys.length) throw new RangeError('No selected polities are available in this grouping. Change the grouping or selection.');
+  const mapper=axis==='events'
+    ? createEventTimeMapper(startYear,endYear,atlas.events.filter(event=>eventLayers[event.layer==='wars_and_battles'?'warsAndBattles':event.layer]),sourceYears,source,keys)
+    : createTimeMapper(startYear,endYear,axis,focusOffset,last);
+  const xAt=year=>plotLeft+mapper.fraction(year)*plotWidth;
   const eventLayerKey=layer=>layer==='wars_and_battles'?'warsAndBattles':layer;
   const enabledEvents=atlas.events.filter(event=>eventLayers[eventLayerKey(event.layer)] &&
     event.startYear<=endYear && event.endYear>=startYear);
+  const sampleYears=sourceYears.filter(year=>year>startYear && year<endYear);
+  const previewSamples=Math.max(48,Math.min(240,Math.floor(30000/Math.max(1,keys.length))));
+  const previewStride=options.preview ? Math.max(1,Math.ceil(sampleYears.length/previewSamples)) : 1;
   const yearSet=new Set([
     startYear,endYear,
-    ...historyYears.filter(year=>year>startYear && year<endYear),
-    ...atlas.periodNames.flatMap(period=>[period.startYear,period.endYear])
+    ...sampleYears.filter((_,index)=>index%previewStride===0),
+    ...(cliopatria || modern || options.preview ? [] : atlas.periodNames.flatMap(period=>[period.startYear,period.endYear]))
       .filter(year=>year>startYear && year<endYear),
-    ...enabledEvents.flatMap(event=>[event.startYear,(event.startYear+event.endYear)/2,event.endYear])
+    ...(options.preview ? [] : enabledEvents.flatMap(event=>[event.startYear,(event.startYear+event.endYear)/2,event.endYear]))
       .filter(year=>year>startYear && year<endYear),
   ]);
   const times=[...yearSet].sort((one,two)=>one-two);
   const xPositions=times.map(xAt);
-  const valueAt=(values,year)=>{
-    let upper=historyYears.findIndex(sample=>sample>=year);
-    if (upper<0) return values.at(-1);
-    if (upper===0) return values[0];
-    const lower=upper-1;
-    const ratio=(year-historyYears[lower])/(historyYears[upper]-historyYears[lower]);
-    return values[lower]+ratio*(values[upper]-values[lower]);
-  };
-  const amounts=keys.map(key=>times.map(year=>valueAt(territory[key][1],year)));
-  const totals=times.map((_,index)=>amounts.reduce((sum,values)=>sum+values[index],0));
-  const maximum=Math.max(1,...totals);
-  const baseline=Array(times.length).fill(plotBottom);
-  const groupBands=new Map();
-  const historicalColors=palette==='provided' ? providedColors : colors;
-  const groupColors=new Map();
-  for (const group of groupNames) {
-    const representative=keys.find(key=>historyGroups[key]===group);
-    const color=historicalColors[representative];
-    if (!color) throw new Error(`Missing atlas color for ${group}.`);
-    groupColors.set(group,color);
-    groupBands.set(group,{top:Array(times.length).fill(Infinity),floor:Array(times.length).fill(-Infinity)});
+  const stepped=cliopatria || (modern && !smoothRadius);
+  const valueAt=(values,year)=>atlasValueAt(values,year,sourceYears,stepped);
+  if (options.preview && smoothRadius &&
+      (atlasPreviewSmoothCache.source!==source || atlasPreviewSmoothCache.radius!==smoothRadius))
+    Object.assign(atlasPreviewSmoothCache,{source,radius:smoothRadius,series:new Map()});
+  const fullLayers=keys.map(key=>{
+    const raw=source[key][1];
+    let values=raw;
+    if (smoothRadius) {
+      const cached=options.preview && atlasPreviewSmoothCache.series.get(key);
+      values=cached?.raw===raw ? cached.values : movingAverage(raw,smoothRadius);
+      if (options.preview && cached?.raw!==raw) atlasPreviewSmoothCache.series.set(key,{raw,values});
+    }
+    return {key,values};
+  });
+  let amounts=fullLayers.map(layer=>times.map(year=>valueAt(layer.values,year)));
+  const smallLabels=new Map();
+  if (grouping==='small') {
+    const signature=JSON.stringify([keys,startYear,endYear,scale,stepped]);
+    const references=fullLayers.map(layer=>layer.values);
+    let peaks;
+    if (options.preview && atlasPreviewSmallCache.source===source && atlasPreviewSmallCache.groups===groups &&
+        atlasPreviewSmallCache.years===sourceYears && atlasPreviewSmallCache.signature===signature &&
+        sameAtlasReferences(atlasPreviewSmallCache.references,references)) {
+      peaks=atlasPreviewSmallCache.peaks;
+    } else {
+      peaks=smallAtlasPeaksForRange(fullLayers,groups,sourceYears,startYear,endYear,scale,1,1,stepped);
+      if (options.preview) Object.assign(atlasPreviewSmallCache,{source,groups,years:sourceYears,signature,references,peaks});
+    }
+    const plan=smallAtlasPlan(peaks,smallThreshold);
+    const layers=mergeSmallAtlasLayers(keys.map((key,index)=>({key,values:amounts[index]})),plan);
+    keys=layers.map(layer=>layer.key);
+    amounts=layers.map(layer=>layer.values);
+    for (const layer of layers) if (layer.label) smallLabels.set(layer.key,layer.label);
   }
+  if (aggregateRegions) {
+    const layers=aggregateAtlasLayers(keys.map((key,index)=>({key,values:amounts[index]})),groups);
+    keys=layers.map(layer=>layer.key);
+    amounts=layers.map(layer=>layer.values);
+  }
+  const totals=times.map((_,index)=>amounts.reduce((sum,values)=>sum+values[index],0));
+  if (scale==='share') amounts.forEach(values=>values.forEach((value,index)=>{
+    values[index]=totals[index] ? value/totals[index]*100 : 0;
+  }));
+  const maximum=scale==='share' ? 100 : Math.max(1,...totals);
+  const baseline=Array(times.length).fill(plotBottom);
+  const polityBands=new Map();
+  const historicalColors=theme.anchors ? chartPaletteColors(keys,amounts,groups,theme,palette==='earth',cliopatria)
+    : combined ? combinedColors[palette] : (palette==='provided' ? providedColors : colors);
   for (let seriesIndex=0; seriesIndex<keys.length; seriesIndex++) {
-    const key=keys[seriesIndex], group=historyGroups[key], values=amounts[seriesIndex];
+    const key=keys[seriesIndex], group=groups[key], values=amounts[seriesIndex];
     const top=[],floor=[];
     for (let index=0; index<times.length; index++) {
       const lower=baseline[index];
       const upper=lower-values[index]/maximum*plotHeight;
       top.push(upper); floor.push(lower); baseline[index]=upper;
-      const band=groupBands.get(group);
-      band.top[index]=Math.min(band.top[index],upper);
-      band.floor[index]=Math.max(band.floor[index],lower);
     }
-    const points=times.map((_,index)=>`${xPositions[index].toFixed(2)},${top[index].toFixed(2)}`);
-    for (let index=times.length-1; index>=0; index--)
-      points.push(`${xPositions[index].toFixed(2)},${floor[index].toFixed(2)}`);
-    const path=svgElement('path',{
-      class:'area',
-      d:`M${points.join('L')}Z`,
-      fill:historicalColors[key],
-      'data-lineage':key,
-      'data-region-group':group,
-    });
-    const areaTitle=svgElement('title');
-    areaTitle.textContent=territory[key][0];
-    path.append(areaTitle);
-    svg.append(path);
+    polityBands.set(key,{top,floor});
+  }
+  const boundaries=roundAtlasBoundaries(xPositions,
+    [Array(times.length).fill(plotBottom),...keys.map(key=>polityBands.get(key).top)],cornerRounding);
+  if (cornerRounding) keys.forEach((key,index)=>{
+    const band=polityBands.get(key);
+    band.floor=boundaries[index];
+    band.top=boundaries[index+1];
+  });
+  const slopes=cornerRounding ? atlasSafeSlopes(xPositions,boundaries) : null;
+  for (let seriesIndex=0; seriesIndex<keys.length; seriesIndex++) {
+    const key=keys[seriesIndex], group=groups[key], values=amounts[seriesIndex];
+    const {top,floor}=polityBands.get(key);
+    const ranges=[];
+    if (cliopatria) {
+      let start=-1;
+      for (let index=0; index<values.length; index++) {
+        const present=cornerRounding ? floor[index]-top[index]>1e-8 : values[index]>0;
+        if (present && start<0) start=cornerRounding ? Math.max(0,index-1) : index;
+        if (start>=0 && (!present || index===values.length-1)) {
+          if (index>start) ranges.push([start,index+1]);
+          start=-1;
+        }
+      }
+    } else ranges.push([0,times.length]);
+    for (const [start,end] of ranges) {
+      const positions=xPositions.slice(start,end);
+      const stepped=modern && !smoothRadius && !cornerRounding;
+      const upper=atlasBoundary(positions,top.slice(start,end),false,slopes?.[seriesIndex+1].slice(start,end),cornerRounding,stepped);
+      const lower=atlasBoundary(positions,floor.slice(start,end),true,slopes?.[seriesIndex].slice(start,end),cornerRounding,stepped);
+      const path=svgElement('path',{
+        class:'area',
+        d:`${upper}L${lower.slice(1)}Z`,
+        fill:historicalColors[key],
+        'data-lineage':key,
+        'data-region-group':group,
+      });
+      const areaTitle=svgElement('title');
+      areaTitle.textContent=displayPolityName(smallLabels.get(key) || (aggregateRegions ? group : options.aliases?.[key] || source[key][0]));
+      path.append(areaTitle);
+      svg.append(path);
+    }
   }
 
-  svgText(svg,'Atlas of civilizations',{x:marginLeft,y:34,class:'title','font-size':22});
-  svgText(svg,`Territorial area · ${yearText(startYear)}–${yearText(endYear)}`,{
-    x:marginLeft,y:48,'font-size':5.5,fill:'#4b625d',
+  svg.append(svgElement('rect',{class:'plot-border',x:plotLeft,y:plotTop,width:plotWidth,height:plotHeight,
+    fill:'none',stroke:theme.ink,'stroke-width':.45}));
+  const headingParent=verticalTime ? root : svg;
+  const heading=verticalTime
+    ? atlasHeading(options.titleAlignment,physicalWidth-plotBottom,physicalWidth-plotTop)
+    : atlasHeading(options.titleAlignment,marginLeft,right);
+  const headingWidth=verticalTime ? plotHeight : plotWidth;
+  const headingLeft=verticalTime ? physicalWidth-plotBottom : marginLeft;
+  drawAtlasTitle(headingParent,heading,headingLeft,headingLeft+headingWidth,theme.ink);
+  const historyTitle=endYear-startYear>=5000 && endYear-startYear<6000
+    ? 'FIVE THOUSAND YEARS OF WORLD HISTORY' : 'WORLD HISTORY';
+  const measure=populationMetric ? `${scale==='share' ? 'RELATIVE POPULATION' : 'POPULATION'} OF STATES, NATIONS, AND EMPIRES`
+    : `${scale==='share' ? 'RELATIVE TERRITORY' : 'TERRITORY'} OF STATES, NATIONS, AND EMPIRES`;
+  [historyTitle,measure,`${yearText(startYear)}–${yearText(endYear)}`].forEach((line,index)=>{
+    const size=index===1 ? 5.1 : 5.5;
+    ctx.font=`600 ${size}px "Roboto Condensed"`;
+    const textWidth=ctx.measureText(line).width+line.length*.45;
+    svgText(headingParent,line,{...heading,y:53+index*6,class:'poster-subtitle','font-size':size,
+      ...(textWidth>headingWidth ? {textLength:headingWidth,lengthAdjust:'spacingAndGlyphs'} : {})});
   });
-  svg.append(svgElement('line',{x1:marginLeft,y1:57,x2:right,y2:57,stroke:'#b9aa89','stroke-width':.45}));
-  const tickCount=6;
+  const tickCount=Math.max(8,Math.floor(plotWidth/40));
+  const tickYears=new Set();
   for (let tick=0; tick<=tickCount; tick++) {
-    const year=startYear+(endYear-startYear)*tick/tickCount, x=xAt(year);
+    const fraction=tick/tickCount;
+    const year=Math.round(mapper.yearAt(fraction));
+    if (tickYears.has(year) || year===0) continue;
+    tickYears.add(year);
+    const x=xAt(year);
+    if (options.showGrid) svg.append(svgElement('line',{class:'date-grid',x1:x,y1:plotTop,x2:x,y2:plotBottom,
+      stroke:theme.ink,'stroke-width':.18,opacity:.22,'pointer-events':'none'}));
     svg.append(svgElement('line',{x1:x,y1:plotBottom,x2:x,y2:plotBottom+4,stroke:'#52655b','stroke-width':.4}));
-    const roundedYear=Math.round(year);
-    if (roundedYear!==0) svgText(svg,yearText(roundedYear),{x,y:plotBottom+11,'text-anchor':'middle','font-size':4.8});
+    svgText(svg,yearText(year),{
+      x,y:plotBottom+11,'text-anchor':verticalTime ? 'end' : 'middle','font-size':atlasDateFontSize,class:'date-tick',
+      ...(verticalTime ? {transform:`rotate(-90 ${x} ${plotBottom+11})`} : {}),
+    });
   }
-  const globalLaneTop=plotBottom+24, globalLaneHeight=34;
-  svg.append(svgElement('rect',{
-    x:plotLeft,y:globalLaneTop,width:plotWidth,height:globalLaneHeight,
-    fill:'#eee4cf',stroke:'#cbbd9e','stroke-width':.4,
-  }));
-  svgText(svg,'Global / unspecified',{x:plotLeft+2,y:globalLaneTop+6,'font-size':4.8,'font-weight':700});
-  const legendRows=[heightMm-48,heightMm-22], perRow=6;
-  groupNames.forEach((group,index)=>{
-    const row=Math.floor(index/perRow), column=index%perRow;
-    const cellWidth=(widthMm-2*marginLeft)/perRow, x=marginLeft+column*cellWidth;
-    const y=legendRows[row];
-    svg.append(svgElement('rect',{x,y:y-3.5,width:4,height:4,rx:.5,fill:groupColors.get(group)}));
-    svgText(svg,group,{x:x+6,y,'font-size':4.6});
+  if (showLegend) legendGroups.forEach((group,index)=>{
+    const row=Math.floor(index/legendColumns), column=index%legendColumns;
+    const legendLeft=verticalTime ? physicalWidth-plotBottom : marginLeft;
+    const legendWidth=verticalTime ? plotHeight : plotWidth;
+    const cellWidth=legendWidth/legendColumns, x=legendLeft+column*cellWidth;
+    const y=physicalHeight-24-(legendRows-1-row)*10;
+    const entry=svgElement('g',{class:'legend-entry','data-region-group':group});
+    const groupColors=[...new Set(keys.filter((key,keyIndex)=>groups[key]===group &&
+      amounts[keyIndex].some(value=>value>0)).map(key=>historicalColors[key]))];
+    if (!groupColors.length) return;
+    svgText(entry,group,{x,y,'font-size':4.2});
+    const swatchWidth=Math.min(3,(cellWidth-2)/Math.max(1,groupColors.length));
+    groupColors.forEach((color,colorIndex)=>entry.append(svgElement('rect',{
+      class:'legend-swatch',x:x+colorIndex*swatchWidth,y:y+1.5,width:swatchWidth,height:2.5,fill:color,
+    })));
+    root.append(entry);
   });
+  drawAtlasCredit(root,physicalWidth,physicalHeight,options.dataset || 'history',
+    Object.values(eventLayers).some(Boolean));
+  if (options.preview) {
+    root.setAttribute('data-preview','true');
+    description.textContent+=' Approximate preview; labels and detailed geometry are calculated for the downloaded SVG.';
+    return root;
+  }
 
   const occupied=[];
-  const makePlacement=(lines,band,minYear,maxYear,preferredYear,size,orientation,xMin=plotLeft,xMax=right,maxShift=Infinity,yMin=plotTop,yMax=plotBottom)=>{
+  const makePlacement=(lines,band,minYear,maxYear,preferredYear,size,orientation,xMin=plotLeft,xMax=right,maxShift=Infinity,yMin=plotTop,yMax=plotBottom,padding=1,compact=false)=>{
+    if (verticalTime) orientation=orientation==='vertical' ? 'horizontal' : 'vertical';
     ctx.font=`600 ${size}px 'Roboto Condensed'`;
     const textWidth=Math.max(...lines.map(line=>ctx.measureText(line).width));
-    const textHeight=lines.length*(size+1);
-    const span=(orientation==='vertical' ? textHeight : textWidth)+2;
-    const need=(orientation==='vertical' ? textWidth : textHeight)+2;
+    const textHeight=compact ? size*1.05+(lines.length-1)*(size+1) : lines.length*(size+1);
+    const span=(orientation==='vertical' ? textHeight : textWidth)+2*padding;
+    const need=(orientation==='vertical' ? textWidth : textHeight)+2*padding;
     const preferredX=xAt(preferredYear);
-    const candidates=times.map((year,index)=>({year,index,x:xPositions[index]}))
-      .filter(point=>point.year>=minYear && point.year<=maxYear &&
-        point.x-span/2>=xMin && point.x+span/2<=xMax &&
-        Math.abs(point.x-preferredX)<=maxShift)
-      .sort((one,two)=>Math.abs(one.x-preferredX)-Math.abs(two.x-preferredX));
-    for (const candidate of candidates) {
-      const low=candidate.x-span/2, high=candidate.x+span/2;
+    const candidates=Array.from(atlasCandidateIndexes(times,xPositions,minYear,maxYear,preferredX,xMin,xMax,span/2,maxShift));
+    const sampled=compact && candidates.length>32
+      ? Array.from({length:32},(_,index)=>candidates[Math.floor(index*(candidates.length-1)/31)]) : candidates;
+    let best=null, bestClearance=-Infinity;
+    const tryCandidate=candidate=>{
+      const x=xPositions[candidate], low=x-span/2, high=x+span/2;
       let safeTop=-Infinity,safeFloor=Infinity;
       let lower=0,upper=xPositions.length;
       while (lower<upper) {
         const middle=(lower+upper)>>1;
         if (xPositions[middle]<low) lower=middle+1; else upper=middle;
       }
-      const startIndex=lower;
+      const startIndex=Math.max(0,lower-1);
       upper=xPositions.length;
       while (lower<upper) {
         const middle=(lower+upper)>>1;
         if (xPositions[middle]<=high) lower=middle+1; else upper=middle;
       }
-      for (let index=startIndex; index<lower; index++) {
+      const endIndex=Math.min(xPositions.length,lower+1);
+      for (let index=startIndex; index<endIndex; index++) {
         safeTop=Math.max(safeTop,band.top[index]);
         safeFloor=Math.min(safeFloor,band.floor[index]);
       }
-      if (lower===startIndex) {
-        safeTop=band.top[candidate.index];
-        safeFloor=band.floor[candidate.index];
-      }
-      if (safeFloor-safeTop<need+2) continue;
-      const x=candidate.x,y=(safeTop+safeFloor)/2;
+      if (safeFloor-safeTop<need+2*padding) return;
+      const y=(safeTop+safeFloor)/2;
       const boxWidth=orientation==='vertical' ? textHeight : textWidth;
       const boxHeight=orientation==='vertical' ? textWidth : textHeight;
-      const rect={left:x-boxWidth/2-1,right:x+boxWidth/2+1,top:y-boxHeight/2-1,bottom:y+boxHeight/2+1};
+      const rect={left:x-boxWidth/2-padding,right:x+boxWidth/2+padding,top:y-boxHeight/2-padding,bottom:y+boxHeight/2+padding};
       if (rect.left<xMin || rect.right>xMax || rect.top<yMin || rect.bottom>yMax ||
-          occupied.some(other=>overlaps(rect,other))) continue;
-      return {x,y,lines,size,orientation,rect};
+          occupied.some(other=>overlaps(rect,other))) return;
+      const clearance=Math.min(rect.top-safeTop,safeFloor-rect.bottom,
+        rect.left-xMin,xMax-rect.right,rect.top-yMin,yMax-rect.bottom);
+      if (clearance>bestClearance) {
+        best={x,y,lines,size,orientation,rect,clearance};
+        bestClearance=clearance;
+      }
+    };
+    for (const candidate of sampled) {
+      tryCandidate(candidate);
+      if (best && !compact) break;
     }
-    return null;
+    if (!best && sampled!==candidates)
+      for (const candidate of candidates) {
+        tryCandidate(candidate);
+        if (best) break;
+      }
+    return best;
   };
+  const placed=[];
   const addAtlasLabel=(placement,label,provenance,type)=>{
     const group=svgElement('g',{
       class:`atlas-label ${type}`,
       'data-label':label,
       'data-source-sections':provenance.sections.join('; '),
       'data-source-cells':provenance.cells.join('; '),
+      ...(type==='event' ? {opacity:.65} : {}),
     });
     const sourceTitle=svgElement('title');
     sourceTitle.textContent=provenance.title;
@@ -1041,6 +1901,7 @@ text{fill:#163b37;font-family:"Roboto Condensed",Arial,sans-serif}
     });
     group.append(sourceTitle,text);
     svg.append(group);
+    placed.push(label);
     occupied.push(placement.rect);
   };
   const crowded=[];
@@ -1049,16 +1910,19 @@ text{fill:#163b37;font-family:"Roboto Condensed",Arial,sans-serif}
     const entries=periodNames.get(period.lineageId) || [];
     entries.push(period); periodNames.set(period.lineageId,entries);
   }
-  for (const key of keys) {
-    const entries=periodNames.get(key) || [], base=territory[key][0], band=groupBands.get(historyGroups[key]);
+  const placePolityLabels=()=>{
+  for (const [seriesIndex,key] of keys.entries()) {
+    const alias=options.aliases?.[key];
+    const entries=aggregateRegions || smallLabels.has(key) || cliopatria || modern || alias ? [] : periodNames.get(key) || [];
+    const base=displayPolityName(smallLabels.get(key) || (aggregateRegions ? groups[key] : alias || source[key][0])), band=polityBands.get(key);
     let previous='',segmentStart=0,active=[];
+    const segments=[];
     const placeSegment=(endIndex)=>{
-      if (!active.length) return;
       const rangeStart=times[segmentStart],rangeEnd=times[endIndex];
       const lastActiveYear=rangeEnd>rangeStart ? rangeEnd-0.001 : rangeEnd;
       const label=active.join(' · ');
       const matching=entries.filter(period=>period.startYear<rangeEnd && period.endYear>rangeStart &&
-        active.includes(period.label));
+        active.includes(displayPolityName(period.label)));
       const provenance={
         sections:[],
         cells:[...new Set(matching.flatMap(period=>period.sourceCells))],
@@ -1066,54 +1930,106 @@ text{fill:#163b37;font-family:"Roboto Condensed",Arial,sans-serif}
           ? `${label} · ${yearText(rangeStart)}–${yearText(rangeEnd)} · Sources: ${[...new Set(matching.flatMap(period=>period.sourceCells))].join(', ')}`
           : `Lineage ${key} · ${yearText(rangeStart)}–${yearText(rangeEnd)}`,
       };
-      const words=label.split(/\s+/), middle=Math.ceil(words.length/2);
-      const variants=textOrientation==='horizontal' && words.length>2
-        ? [[label],[words.slice(0,middle).join(' '),words.slice(middle).join(' ')]] : [[label]];
+      const wrapped=textOrientation!=='vertical' && wrapAtlasLabel(label);
+      const variants=wrapped ? [[label],wrapped] : [[label]];
       let placement=null;
-      for (const size of [5.4,4.8,4.2]) {
-        for (const lines of variants) {
-          placement=makePlacement(lines,band,rangeStart,lastActiveYear,(rangeStart+rangeEnd)/2,size,textOrientation);
+      const directions=textOrientation==='mixed' ? ['horizontal','vertical'] : [textOrientation];
+      for (const direction of directions) {
+        for (const size of [5.4,4.8,4.2,3.8,3.4,3,2.7,atlasDateFontSize/2]) {
+          const padding=Math.max(.3,Math.min(.6,size*.11));
+          for (const lines of variants) {
+            const candidate=makePlacement(lines,band,rangeStart,lastActiveYear,(rangeStart+rangeEnd)/2,size,direction,
+              plotLeft,right,Infinity,plotTop,plotBottom,padding,true);
+            if (!candidate) continue;
+            if (!placement || candidate.clearance>placement.clearance) placement=candidate;
+            if (lines.length>1 || candidate.clearance>=1.5) break;
+          }
           if (placement) break;
         }
         if (placement) break;
       }
-      if (placement) addAtlasLabel(placement,label,provenance,'polity');
-      else crowded.push(`${label} · ${yearText(rangeStart)}–${yearText(rangeEnd)}`);
+      if (placement) {
+        addAtlasLabel(placement,label,provenance,'polity');
+        return true;
+      }
+      return false;
     };
     for (let index=0; index<times.length-1; index++) {
-      const matches=entries.filter(period=>period.startYear<=times[index] && times[index]<period.endYear);
-      const names=matches.length ? [...new Set(matches.map(period=>period.label))].sort() : [base];
+      const matches=entries.length ? entries.filter(period=>period.startYear<=times[index] && times[index]<period.endYear) : [];
+      const present=amounts[seriesIndex][index]>0 || amounts[seriesIndex][index+1]>0;
+      const names=present ? (matches.length ? [...new Set(matches.map(period=>displayPolityName(period.label)))].sort() : [base]) : [];
       const signature=JSON.stringify(names);
       if (index && signature!==previous) {
-        placeSegment(index);
+        if (active.length) segments.push({start:segmentStart,end:index,names:active});
         segmentStart=index;
       }
       active=names;
       previous=signature;
     }
-    placeSegment(times.length-1);
+    if (active.length) segments.push({start:segmentStart,end:times.length-1,names:active});
+    segments.sort((a,b)=>(xPositions[b.end]-xPositions[b.start])-(xPositions[a.end]-xPositions[a.start]));
+    const named=new Set(), failed=new Map();
+    for (const segment of segments) {
+      const label=segment.names.join(' · ');
+      if (named.has(label)) continue;
+      segmentStart=segment.start;
+      active=segment.names;
+      if (placeSegment(segment.end)) { named.add(label); failed.delete(label); }
+      else if (!failed.has(label))
+        failed.set(label,`${label} · ${yearText(times[segment.start])}–${yearText(times[segment.end])}`);
+    }
+    crowded.push(...failed.values());
   }
+  };
+  const eventLocations={
+    'battle-of-megiddo':'Mesopotamia & Levant',
+    'battle-of-kadesh':'Mesopotamia & Levant',
+    'carthage-founded':'Egypt & Africa',
+    'founding-of-rome':'Rome, Greece & Mediterranean',
+    'peloponnesian-war':'Rome, Greece & Mediterranean',
+    'battle-of-cannae':'Rome, Greece & Mediterranean',
+    'hundred-years-war':'Europe',
+    'treaty-of-tordesillas':'Europe',
+    'plymouth-colony-founded':'Americas',
+    'st-petersburg-founded':cliopatria ? 'Russia' : 'Europe',
+    'american-war-independence':'Americas',
+    'declaration-rights-man':'Europe',
+    'meeting-estates-general':'Europe',
+    'tennis-court-oath':'Europe',
+    'discovery-tutankhamun-tomb':'Egypt & Africa',
+    'iran-iraq-war':'Mesopotamia & Levant',
+    'fall-berlin-wall':'Europe',
+    'gulf-war':'Mesopotamia & Levant',
+    'iraq-war':'Mesopotamia & Levant',
+  };
   enabledEvents.sort((one,two)=>one.startYear-two.startYear || one.label.localeCompare(two.label));
-  const globalBand={top:Array(times.length).fill(globalLaneTop+1),floor:Array(times.length).fill(globalLaneTop+globalLaneHeight-1)};
   for (const event of enabledEvents) {
     const centerYear=Math.max(startYear,Math.min(endYear,(event.startYear+event.endYear)/2));
-    const band=event.regionGroup==='global' ? globalBand : groupBands.get(event.regionGroup);
-    if (!band) {
+    const region=event.regionGroup==='global' ? eventLocations[event.id] || event.regionGroup : event.regionGroup;
+    const eventGroup=cliopatria ? ({
+      'Rome, Greece & Mediterranean':'Europe',
+      'Mesopotamia & Levant':'Islamic world',
+    }[region] || region) : region;
+    const bands=eventGroup==='global' ? [] : keys.filter(key=>groups[key]===eventGroup).map(key=>polityBands.get(key));
+    if (!bands.length) {
       crowded.push(`${event.label} · ${yearText(event.startYear)} · unsupported region`);
       continue;
     }
-    const isGlobal=event.regionGroup==='global';
-    const minX=isGlobal ? plotLeft+58 : plotLeft, maxX=right;
-    const maxShift=Math.max(10,plotWidth*(isGlobal?0.035:0.018));
-    const words=event.label.split(/\s+/),middle=Math.ceil(words.length/2);
-    const variants=textOrientation==='horizontal' && words.length>1
-      ? [[event.label],[words.slice(0,middle).join(' '),words.slice(middle).join(' ')]] : [[event.label]];
+    const minX=plotLeft, maxX=right;
+    const maxShift=Math.max(10,plotWidth*.06);
+    const wrapped=textOrientation!=='vertical' && wrapAtlasLabel(event.label);
+    const variants=wrapped ? [[event.label],wrapped] : [[event.label]];
     let placement=null;
-    for (const size of [5,4.5,4]) {
-      for (const lines of variants) {
-        placement=makePlacement(lines,band,startYear,endYear,centerYear,size,textOrientation,minX,maxX,maxShift,
-          isGlobal ? globalLaneTop+1 : plotTop,
-          isGlobal ? globalLaneTop+globalLaneHeight-1 : plotBottom);
+    for (const direction of textOrientation==='mixed' ? ['horizontal','vertical'] : [textOrientation]) {
+      for (const size of [5,4.5,4,3.6,3.2,2.8,2.5,atlasDateFontSize/2]) {
+        for (const lines of variants) {
+          for (const band of bands) {
+            placement=makePlacement(lines,band,Math.max(startYear,centerYear-25),
+              Math.min(endYear,centerYear+25),centerYear,size,direction,minX,maxX,maxShift);
+            if (placement) break;
+          }
+          if (placement) break;
+        }
         if (placement) break;
       }
       if (placement) break;
@@ -1128,26 +2044,30 @@ text{fill:#163b37;font-family:"Roboto Condensed",Arial,sans-serif}
       addAtlasLabel(placement,event.label,provenance,'event');
     } else crowded.push(`${event.label} · ${yearText(event.startYear)} · ${event.regionGroup}`);
   }
+  if (options.names!==false) placePolityLabels();
   const crowdedLabels=svgElement('metadata',{id:'crowdedLabels'});
   crowdedLabels.textContent=JSON.stringify(crowded);
   svg.append(crowdedLabels);
-  svg.setAttribute('data-crowded-count',crowded.length);
-  svg.setAttribute('data-crowded-labels',JSON.stringify(crowded));
-  if (crowded.length) description.textContent+=` ${crowded.length} labels do not fit without collision; adjust the range, layers, orientation, or dimensions.`;
-  return svg;
+  root.setAttribute('data-crowded-count',crowded.length);
+  root.setAttribute('data-crowded-labels',JSON.stringify(crowded));
+  root.setAttribute('data-placed-labels',JSON.stringify(placed));
+  if (crowded.length) description.textContent+=` ${crowded.length} labels were not placed or mapped.`;
+  return root;
 }
 function downloadAtlasSvg(options) {
   const svg=buildAtlasSvg(options);
-  if (Number(svg.getAttribute('data-crowded-count'))>0)
-    throw new RangeError('Some labels are crowded. Adjust the range, layers, orientation, or dimensions before downloading.');
   const source=new XMLSerializer().serializeToString(svg);
   const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml;charset=utf-8'}));
   const link=document.createElement('a');
   link.href=url;
-  link.download=`atlas-${options.startYear}-${options.endYear}-${options.widthMm}x${options.heightMm}mm.svg`;
+  const period=options.dataset==='snapshot' ? options.snapshotYear : `${options.startYear}-${options.endYear}`;
+  link.download=`atlas-${period}-${options.widthMm}x${options.heightMm}mm.svg`;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  return svg;
 }
+let printDataset='history', printSelectedKeys=[], printFocusOffset=50;
+let printMetric='territory', printSnapshotYear=0, printAliases={}, printNames=true;
 function atlasOptionsFromControls() {
   return {
     startYear:byId('atlasStart').valueAsNumber,
@@ -1155,7 +2075,29 @@ function atlasOptionsFromControls() {
     widthMm:byId('atlasWidth').valueAsNumber,
     heightMm:byId('atlasHeight').valueAsNumber,
     palette:byId('atlasPalette').value,
+    customPalette:{
+      anchors:[1,2,3,4,5].map(index=>byId(`atlasColor${index}`).value),
+      background:byId('atlasBackground').value,
+      ink:byId('atlasInk').value,
+    },
+    dataset:printDataset,
+    metric:printMetric,
+    snapshotYear:printSnapshotYear,
+    aliases:printAliases,
+    names:printNames,
+    selectedKeys:printSelectedKeys,
+    scale:byId('atlasScale').value,
+    grouping:byId('atlasGrouping').value,
+    smallThreshold:byId('atlasSmallThreshold').valueAsNumber,
+    smoothRadius:Math.max(0,(byId('atlasSmooth').valueAsNumber/step-1)/2),
+    cornerRounding:byId('atlasCorners').valueAsNumber,
+    axis:byId('atlasAxis').value,
+    focusOffset:printFocusOffset,
+    timeOrientation:byId('atlasTimeOrientation').value,
     textOrientation:byId('atlasTextOrientation').value,
+    titleAlignment:byId('atlasTitleAlignment').value,
+    showLegend:byId('atlasShowLegend').checked,
+    showGrid:byId('atlasShowGrid').checked,
     eventLayers:{
       regional:byId('atlasEventsRegional').checked,
       warsAndBattles:byId('atlasEventsWars').checked,
@@ -1164,12 +2106,17 @@ function atlasOptionsFromControls() {
   };
 }
 function atlasOptionsError(options) {
-  if (!Number.isInteger(options.startYear) || !Number.isInteger(options.endYear) ||
+  if (options.dataset!=='snapshot' && (!Number.isInteger(options.startYear) || !Number.isInteger(options.endYear) ||
       options.startYear<first || options.endYear>last || options.endYear<=options.startYear)
-    return `Choose whole years from ${yearText(first)} through ${yearText(last)}.`;
-  if (!Number.isFinite(options.widthMm) || options.widthMm<400 || options.widthMm>2400 ||
-      !Number.isFinite(options.heightMm) || options.heightMm<350 || options.heightMm>1800)
-    return 'Print dimensions must be between 400–2400 mm wide and 350–1800 mm high.';
+    ) return `Choose whole years from ${yearText(first)} through ${yearText(last)}.`;
+  const along=options.timeOrientation==='vertical' ? options.heightMm : options.widthMm;
+  const across=options.timeOrientation==='vertical' ? options.widthMm : options.heightMm;
+  if (!Number.isFinite(along) || along<400 || along>10000 ||
+      !Number.isFinite(across) || across<350 || across>10000)
+    return 'Choose a page with a time-axis dimension of 400–10000 mm and a cross-axis dimension of 350–10000 mm.';
+  if (options.grouping==='small' && (!Number.isFinite(options.smallThreshold) || options.smallThreshold<0 || options.smallThreshold>10))
+    return 'Choose a small-band threshold between 0% and 10%.';
+  if (!options.selectedKeys.length) return 'Select at least one polity for the atlas.';
   return '';
 }
 let atlasRefreshId=0;
@@ -1184,7 +2131,7 @@ async function refreshAtlasPreview() {
   }
   try {
     await Promise.all([
-      document.fonts.load('700 22px "Bodoni Moda"'),
+      document.fonts.load('700 24px "Cinzel"'),
       document.fonts.load('600 5px "Roboto Condensed"'),
     ]);
   } catch (error) {
@@ -1197,7 +2144,7 @@ async function refreshAtlasPreview() {
   if (request!==atlasRefreshId) return;
   let svg;
   try {
-    svg=buildAtlasSvg(options);
+    svg=buildAtlasSvg({...options,preview:true});
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     warning.hidden=false; warning.textContent=error.message;
@@ -1205,20 +2152,27 @@ async function refreshAtlasPreview() {
     return;
   }
   preview.replaceChildren(svg);
-  const crowded=JSON.parse(svg.getAttribute('data-crowded-labels'));
   warning.replaceChildren();
-  warning.hidden=!crowded.length;
-  downloadButton.disabled=!!crowded.length;
-  if (crowded.length) {
-    const heading=document.createElement('strong');
-    heading.textContent=`${crowded.length} labels could not be placed without overlap. Adjust the date range, event layers, text direction, or page dimensions before downloading.`;
+  warning.hidden=true;
+  downloadButton.disabled=false;
+}
+function showAtlasCrowded(svg) {
+  const warning=byId('atlasCrowded');
+  const crowded=JSON.parse(svg.getAttribute('data-crowded-labels'));
+  const placed=JSON.parse(svg.getAttribute('data-placed-labels'));
+  warning.replaceChildren();
+  warning.hidden=false;
+  for (const [heading,labels] of [['Placed labels',placed],['Not placed or mapped',crowded]]) {
+    const details=document.createElement('details'), summary=document.createElement('summary');
+    summary.textContent=`${heading} (${labels.length})`;
     const list=document.createElement('ul');
-    for (const label of crowded) {
+    for (const label of labels) {
       const item=document.createElement('li');
       item.textContent=label;
       list.append(item);
     }
-    warning.append(heading,list);
+    details.append(summary,list);
+    warning.append(details);
   }
 }
 const probe = document.createElement('canvas').getContext('2d',{willReadFrequently:true});
@@ -1273,11 +2227,15 @@ function empty(message, label, action) {
 function draw() {
   try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch {}
   byId('empty').hidden=true;
-  visible = Object.keys(data()).filter(key => !hiddenKeys().includes(key));
+  visible = orderAtlasKeys(Object.keys(data()).filter(key => !hiddenKeys().includes(key)),groupMap());
   byId('count').textContent = `${visible.length} / ${Object.keys(data()).length}`;
   byId('period').textContent = snapshot() ? yearText(state.year) : `${yearText(state.start)} – ${yearText(state.end)}`;
   byId('windowSize').textContent = state.radius ? `${state.radius*2*step} yr` : 'Off';
+  byId('cornerValue').textContent = state.cornerRounding ? `${state.cornerRounding}%` : 'Off';
   logOffset = 50*10**((50-state.focus)/40);
+  currentTimeMapper=state.axis==='events' && !snapshot()
+    ? createEventTimeMapper(state.start,state.end,enabledEvents(),years,data(),visible)
+    : createTimeMapper(state.start,state.end,state.axis==='events' ? 'linear' : state.axis,logOffset,last);
   byId('focusControl').hidden=state.axis!=='log';
   byId('focusValue').textContent=state.focus;
   byId('tip').hidden=true;
@@ -1285,11 +2243,11 @@ function draw() {
   ratio = exportLength ? (Math.max(width,height)*2<=32000 ? 2 : 1) : devicePixelRatio || 1;
   canvas.width=width*ratio; canvas.height=height*ratio;
   overlay.width=canvas.width; overlay.height=canvas.height;
-  ctx.scale(ratio,ratio); ctx.fillStyle='#fafbf8'; ctx.fillRect(0,0,width,height);
+  ctx.scale(ratio,ratio); ctx.fillStyle=chartTheme().background; ctx.fillRect(0,0,width,height);
   hitRows=[]; plotColumns=[]; hovered=null;
   byId('zoomValue').textContent=`${Number(state.zoom.toPrecision(3))}×`;
   if (!exportLength) drawMembership();
-  const axisLabel = !snapshot() && state.axis==='log' ? ' · Log time' : '';
+  const axisLabel = !snapshot() && state.axis!=='linear' ? ` · ${state.axis==='log'?'Log':'Event-focused'} time` : '';
   const heading = `${state.people?'Population':'Territory'} · ${unit()}${axisLabel}`;
   canvas.setAttribute('aria-label',heading+' · '+byId('period').textContent);
   text(heading,10,22,'left','bold 13px sans-serif');
@@ -1317,9 +2275,10 @@ function list() {
   const container=byId('list'); container.replaceChildren();
   for (const key of matches().sort((one,two)=>nameOf(one).localeCompare(nameOf(two)))) {
     const entry=document.createElement('div'), check=document.createElement('input');
-    const color=document.createElement('span'), label=document.createElement('input'), solo=document.createElement('button');
+    const color=document.createElement('span'), label=document.createElement('input');
+    const aggregate=state.cliopatria && aggregateGrouping(state.grouping) && !cliopatriaIndividualData[key];
     entry.className='entry'; color.style.background=colorOf(key);
-    check.type='checkbox'; check.checked=!hiddenKeys().includes(key); check.setAttribute('aria-label',`Show ${nameOf(key)}`);
+    check.type='checkbox'; check.checked=!hiddenKeys().includes(key); check.setAttribute('aria-label',`Show ${nameOf(key)}${aggregate ? ' aggregate' : ''}`);
     check.onchange=()=>{
       const excluded=hiddenKeys();
       if (check.checked) excluded.splice(excluded.indexOf(key),1); else excluded.push(key);
@@ -1327,20 +2286,30 @@ function list() {
       draw();
     };
     label.type='text'; label.value=nameOf(key); label.title=`${nameOf(key)} · click to rename`;
-    label.setAttribute('aria-label',`Rename ${data()[key][0]}`); label.maxLength=60;
+    label.setAttribute('aria-label',`Rename ${displayPolityName(data()[key][0])}`); label.maxLength=60;
     label.onchange=()=>{
       if (label.value.trim()) state.aliases[key]=label.value.trim(); else delete state.aliases[key];
       label.value=nameOf(key); draw();
     };
-    solo.textContent='Solo'; solo.onclick=()=>select([key]);
-    entry.append(check,color,label,solo); container.append(entry);
+    entry.append(check,color,label);
+    if (aggregate) {
+      const badge=document.createElement('span');
+      badge.textContent='Aggregate';
+      entry.append(badge);
+    }
+    container.append(entry);
   }
   if (!container.children.length) container.textContent='No matches';
 }
 function render() {
-  years=state.modern ? modernYears : historyYears;
+  years=state.modern ? modernYears : state.cliopatria ? cliopatriaYears : historyYears;
   first=years[0]; step=years[1]-first;
-  byId('dataset').value=state.combined ? 'combined' : state.modern ? 'modern' : 'history';
+  const clioOption=byId('dataset').querySelector('option[value="cliopatria"]');
+  clioOption.disabled=!atlas.cliopatria;
+  clioOption.textContent=atlas.cliopatria ? 'Cliopatria · all polities' : 'Cliopatria · source file unavailable';
+  byId('dataset').value=state.combined ? 'combined' : state.modern ? 'modern' : state.cliopatria ? 'cliopatria' : 'history';
+  byId('grouping').querySelector('option[value="aggregates"]').disabled=!state.cliopatria;
+  if (!state.cliopatria && state.grouping==='aggregates') state.grouping='individual';
   byId('listTitle').textContent=state.modern ? 'Country series' : 'Civilizations';
   byId('search').placeholder=state.modern ? 'Search countries' : 'Search civilizations';
   byId('search').setAttribute('aria-label',byId('search').placeholder);
@@ -1362,7 +2331,13 @@ function render() {
   }
   byId('land').setAttribute('aria-pressed',!state.people);
   byId('people').setAttribute('aria-pressed',state.people);
+  byId('openPrint').disabled=false;
+  byId('openPrint').title='';
   byId('palette').value=state.palette;
+  byId('mainPaletteCustom').hidden=state.palette!=='custom';
+  state.customPalette.anchors.forEach((color,index)=>{byId(`mainColor${index+1}`).value=color;});
+  byId('mainBackground').value=state.customPalette.background;
+  byId('mainInk').value=state.customPalette.ink;
   byId('time').hidden=snapshot(); byId('snapshots').hidden=!snapshot();
   byId('orientation').hidden=snapshot(); byId('zoomControls').hidden=snapshot();
   byId('orientation').value=state.vertical ? 'vertical' : 'horizontal';
@@ -1371,15 +2346,22 @@ function render() {
   byId('eventsWars').checked=state.eventLayers.warsAndBattles;
   byId('eventsOther').checked=state.eventLayers.other;
   byId('eventTextOrientation').value=state.eventTextOrientation;
-  byId('source').hidden=!state.modern && !state.combined && !snapshot();
-  byId('source').textContent=snapshot() ? 'Population estimates & references' : 'World Bank · World Development Indicators';
-  byId('source').href=snapshot() ? `https://en.wikipedia.org/wiki/List_of_countries_by_population_in_${state.year}` : `https://data.worldbank.org/indicator/${state.people?'SP.POP.TOTL':'AG.SRF.TOTL.K2'}`;
-  byId('note').textContent=state.combined ? 'Modelled territory · Historical estimates blend into smoothed modern country areas over 1960–1980. Transitions are approximate, not exact border dates.' : state.modern ? (state.people ? 'Annual population estimates grouped by selected political transitions. German population combined before 1990.' : 'Estimated territories · Fixed modern area weights regrouped at selected political transitions, not exact historical borders.') : snapshot() ? 'Selected polities only. Bars and shares use midpoints of reported ranges. Shares are not world population shares.' :
+  byId('source').hidden=!state.modern && !state.combined && !state.cliopatria && !snapshot();
+  byId('source').textContent=state.cliopatria ? 'Cliopatria · Seshat Global History Databank · CC BY 4.0' : snapshot() ? 'Population estimates & references' : 'World Bank · World Development Indicators';
+  byId('source').href=state.cliopatria ? 'https://github.com/Seshat-Global-History-Databank/cliopatria' : snapshot() ? `https://en.wikipedia.org/wiki/List_of_countries_by_population_in_${state.year}` : `https://data.worldbank.org/indicator/${state.people?'SP.POP.TOTL':'AG.SRF.TOTL.K2'}`;
+  byId('note').textContent=state.cliopatria ? (aggregateGrouping(state.grouping)
+    ? 'Cliopatria · Aggregate empires replace selected members; unrelated overlaps may remain.'
+    : 'Cliopatria · Shared land is divided equally between individual polities.') : state.combined ? 'Modelled territory · Historical estimates blend into smoothed modern country areas over 1960–1980. Transitions are approximate, not exact border dates.' : state.modern ? (state.people ? 'Annual population estimates grouped by selected political transitions. German population combined before 1990.' : 'Estimated territories · Fixed modern area weights regrouped at selected political transitions, not exact historical borders.') : snapshot() ? 'Selected polities only. Bars and shares use midpoints of reported ranges. Shares are not world population shares.' :
     'Modelled territory · Two-year samples · Negative years are BCE. Shares use the selected total, including any territorial overlap.';
   for (const button of byId('snapshots').children) button.setAttribute('aria-pressed',Number(button.textContent)===state.year);
   byId('names').checked=state.names; byId('scale').value=state.scale;
+  byId('grouping').value=state.grouping; byId('grouping').hidden=snapshot();
+  byId('smallThresholdControl').hidden=state.grouping!=='small' || snapshot();
+  byId('smallThreshold').value=state.smallThreshold;
+  byId('smallThresholdValue').textContent=`${state.smallThreshold}%`;
   byId('axis').value=state.axis;
-  byId('smooth').value=state.radius; byId('start').value=state.start; byId('end').value=state.end;
+  byId('smooth').value=state.radius; byId('cornerRounding').value=state.cornerRounding;
+  byId('start').value=state.start; byId('end').value=state.end;
   byId('search').value=''; list(); draw();
 }
 function range(start,end) {
@@ -1388,12 +2370,24 @@ function range(start,end) {
   byId('start').value=state.start; byId('end').value=state.end;
   draw();
 }
+function jumpToPeriod(start,end) {
+  start=Math.max(first,Math.round(start)); end=Math.min(last,Math.round(end));
+  if (end-start<2) return;
+  range(first,last);
+  const view=periodViewport(currentTimeMapper,start,end);
+  state.zoom=view.zoom;
+  measure();
+  const target=total*view.offset;
+  frameBox.scrollTo(isVertical ? {top:target,left:0} : {left:target,top:0});
+  draw();
+}
 for (const year of Object.keys(population)) {
   const button=document.createElement('button'); button.textContent=year;
   button.onclick=()=>{state.year=Number(year); state.omitted=[]; render();};
   byId('snapshots').append(button);
 }
 byId('people').onclick=()=>{
+  if (state.cliopatria) state.cliopatria=false;
   if (state.combined) {
     state.combined=false; state.modern=true; state.start=boundary; state.end=last; state.radius=0;
   }
@@ -1401,6 +2395,8 @@ byId('people').onclick=()=>{
 };
 byId('dataset').onchange=event=>{
   state.combined=event.target.value==='combined';
+  state.cliopatria=event.target.value==='cliopatria';
+  if (state.cliopatria) {prepareCliopatria(); state.people=false;}
   if (state.combined) state.people=false;
   state.modern=event.target.value==='modern';
   state.start=state.modern ? modernYears[0] : historyYears[0];
@@ -1409,6 +2405,25 @@ byId('dataset').onchange=event=>{
 byId('focus').oninput=event=>{state.focus=Number(event.target.value); schedule();};
 byId('land').onclick=()=>{state.people=false; render();};
 byId('scale').onchange=event=>{state.scale=event.target.value; draw();};
+byId('grouping').onchange=event=>{
+  if (state.cliopatria && !aggregateGrouping(state.grouping) && aggregateGrouping(event.target.value)) {
+    const selected=Object.keys(cliopatriaIndividualData).filter(key=>!state.cliopatriaExcluded.includes(key));
+    const eligible=new Set(cliopatriaAggregateSelection(cliopatriaData,cliopatriaIndividualData,
+      atlas.cliopatriaMemberships,selected));
+    state.cliopatriaExcluded=Object.keys(cliopatriaData).filter(key=>!eligible.has(key) || state.cliopatriaExcluded.includes(key));
+  }
+  state.grouping=event.target.value;
+  byId('smallThresholdControl').hidden=state.grouping!=='small';
+  byId('note').textContent=state.cliopatria && aggregateGrouping(state.grouping)
+    ? 'Cliopatria · Aggregate empires replace selected members; unrelated overlaps may remain.'
+    : state.cliopatria ? 'Cliopatria · Shared land is divided equally between individual polities.' : byId('note').textContent;
+  list(); draw();
+};
+byId('smallThreshold').oninput=event=>{
+  state.smallThreshold=Number(event.target.value);
+  byId('smallThresholdValue').textContent=`${state.smallThreshold}%`;
+  schedule();
+};
 byId('axis').onchange=event=>{state.axis=event.target.value; draw();};
 byId('names').onchange=event=>{state.names=event.target.checked; draw();};
 for (const [id,layer] of [['eventsRegional','regional'],['eventsWars','warsAndBattles'],['eventsOther','other']])
@@ -1418,10 +2433,11 @@ byId('eventTextOrientation').onchange=event=>{
   draw();
 };
 byId('smooth').oninput=event=>{state.radius=Number(event.target.value); schedule();};
+byId('cornerRounding').oninput=event=>{state.cornerRounding=Number(event.target.value); schedule();};
 byId('start').onchange=byId('end').onchange=()=>range(byId('start').valueAsNumber,byId('end').valueAsNumber);
 byId('era').onchange=event=>{
   const period=event.target.value;
-  if (period==='all') range(first,last); else range(...period.split(',').map(Number));
+  if (period==='all') range(first,last); else if (period) jumpToPeriod(...period.split(',').map(Number));
   event.target.value='';
 };
 byId('search').oninput=list;
@@ -1429,9 +2445,16 @@ byId('all').onclick=()=>select(Object.keys(data())); byId('none').onclick=()=>se
 byId('matches').onclick=()=>select(matches());
 byId('reset').onclick=()=>{state=defaults(); frameBox.scrollTo(0,0); render();};
 byId('palette').onchange=event=>{
-  state.palette=event.target.value==='provided' ? 'provided' : 'default';
+  state.palette=event.target.value;
+  byId('mainPaletteCustom').hidden=state.palette!=='custom';
   list(); draw();
 };
+for (const id of ['mainColor1','mainColor2','mainColor3','mainColor4','mainColor5','mainBackground','mainInk'])
+  byId(id).oninput=()=>{
+    state.customPalette={anchors:[1,2,3,4,5].map(index=>byId(`mainColor${index}`).value),
+      background:byId('mainBackground').value,ink:byId('mainInk').value};
+    list(); draw();
+  };
 byId('orientation').onchange=event=>{state.vertical=event.target.value==='vertical'; frameBox.scrollTo(0,0); draw();};
 byId('zoomIn').onclick=()=>zoomAt(2);
 byId('zoomOut').onclick=()=>zoomAt(0.5);
@@ -1463,22 +2486,118 @@ byId('exportGo').onclick=()=>{
   byId('exportPanel').hidePopover();
 };
 byId('openPrint').onclick=()=>{
-  byId('atlasStart').min=first; byId('atlasStart').max=last; byId('atlasStart').value=Math.round(state.start);
-  byId('atlasEnd').min=first; byId('atlasEnd').max=last; byId('atlasEnd').value=Math.round(state.end);
-  byId('atlasWidth').value='914.4'; byId('atlasHeight').value='609.6';
-  byId('atlasPalette').value=state.palette; byId('atlasTextOrientation').value='horizontal';
+  printDataset=snapshot() ? 'snapshot' : state.cliopatria ? 'cliopatria'
+    : state.combined ? 'combined' : state.modern ? 'modern' : 'history';
+  printMetric=state.people ? 'population' : 'territory';
+  printSnapshotYear=state.year;
+  printAliases={...state.aliases};
+  printNames=state.names;
+  printSelectedKeys=Object.keys(data()).filter(key=>!hiddenKeys().includes(key));
+  if (state.cliopatria && !aggregateGrouping(state.grouping)) {
+    printSelectedKeys=cliopatriaAggregateSelection(cliopatriaData,cliopatriaIndividualData,
+      atlas.cliopatriaMemberships,printSelectedKeys).filter(key=>!state.cliopatriaExcluded.includes(key));
+  }
+  byId('atlasStart').min=first; byId('atlasStart').max=last; byId('atlasStart').value=first;
+  byId('atlasEnd').min=first; byId('atlasEnd').max=last; byId('atlasEnd').value=last;
+  byId('atlasWidth').value=500;
+  byId('atlasHeight').value=2000;
+  byId('atlasWidthSlider').value=500;
+  byId('atlasHeightSlider').value=2000;
+  byId('atlasPalette').value='earth';
+  byId('atlasTextOrientation').value='horizontal';
+  byId('atlasTitleAlignment').value='center';
+  byId('atlasShowLegend').checked=false;
+  byId('atlasShowGrid').checked=true;
+  byId('atlasTimeOrientation').value=printDataset==='snapshot' ? 'horizontal' : 'vertical';
+  byId('atlasScale').value='share';
+  byId('atlasGrouping').value='small';
+  byId('atlasGrouping').querySelector('option[value="aggregates"]').disabled=printDataset!=='cliopatria';
+  byId('atlasSmallThreshold').value=2;
+  byId('atlasSmallThresholdValue').textContent='2%';
+  byId('atlasSmallThresholdControl').hidden=printDataset==='snapshot';
+  byId('atlasSmallThreshold').disabled=printDataset==='snapshot';
+  byId('atlasSmooth').max=(2*50+1)*step;
+  byId('atlasSmooth').value=15;
+  byId('atlasCorners').value=100;
+  byId('atlasSmoothValue').textContent='15 yr';
+  byId('atlasCornersValue').textContent='100%';
+  byId('atlasAxis').value='linear';
+  printFocusOffset=50*10**((50-state.focus)/40);
   byId('atlasEventsRegional').checked=false;
   byId('atlasEventsWars').checked=false;
   byId('atlasEventsOther').checked=false;
+  for (const id of ['atlasStart','atlasEnd','atlasTimeOrientation','atlasAxis','atlasSmooth','atlasCorners','atlasTextOrientation','atlasGrouping'])
+    byId(id).disabled=printDataset==='snapshot';
+  for (const id of ['atlasEventsRegional','atlasEventsWars','atlasEventsOther'])
+    byId(id).disabled=printDataset==='snapshot';
+  byId('atlasShowLegend').disabled=printDataset==='snapshot';
+  byId('atlasShowGrid').disabled=printDataset==='snapshot';
   byId('printDialog').showModal();
   refreshAtlasPreview();
 };
 byId('closePrint').onclick=()=>byId('printDialog').close();
+byId('printDialog').addEventListener('close',()=>{
+  Object.assign(atlasPreviewSmoothCache,{source:null,radius:-1,series:new Map()});
+  Object.assign(atlasPreviewGroupCache,{raw:null,individual:null,memberships:null,signature:'',references:[],source:null});
+  Object.assign(atlasPreviewSmallCache,{source:null,groups:null,years:null,signature:'',references:[],peaks:null});
+});
 for (const id of [
-  'atlasStart','atlasEnd','atlasWidth','atlasHeight','atlasPalette','atlasTextOrientation',
-  'atlasEventsRegional','atlasEventsWars','atlasEventsOther',
+  'atlasStart','atlasEnd','atlasWidth','atlasHeight','atlasPalette','atlasTimeOrientation','atlasTitleAlignment','atlasScale','atlasGrouping','atlasAxis','atlasShowLegend','atlasShowGrid',
 ]) byId(id).onchange=refreshAtlasPreview;
-byId('downloadAtlas').onclick=()=>downloadAtlasSvg(atlasOptionsFromControls());
+byId('atlasGrouping').onchange=()=>{
+  byId('atlasSmallThresholdControl').hidden=byId('atlasGrouping').value!=='small';
+  refreshAtlasPreview();
+};
+for (const id of ['atlasEventsRegional','atlasEventsWars','atlasEventsOther'])
+  byId(id).onchange=()=>{if (byId('atlasAxis').value==='events') refreshAtlasPreview();};
+let atlasSliderTimer;
+byId('atlasSmallThreshold').oninput=event=>{
+  byId('atlasSmallThresholdValue').textContent=`${event.target.value}%`;
+  clearTimeout(atlasSliderTimer);
+  atlasSliderTimer=setTimeout(refreshAtlasPreview,150);
+};
+for (const dimension of ['Width','Height']) {
+  byId(`atlas${dimension}Slider`).oninput=event=>{
+    byId(`atlas${dimension}`).value=event.target.value;
+    clearTimeout(atlasSliderTimer);
+    atlasSliderTimer=setTimeout(refreshAtlasPreview,150);
+  };
+  byId(`atlas${dimension}`).onchange=event=>{
+    byId(`atlas${dimension}Slider`).value=event.target.value;
+    refreshAtlasPreview();
+  };
+}
+for (const id of ['atlasColor1','atlasColor2','atlasColor3','atlasColor4','atlasColor5','atlasBackground','atlasInk'])
+  byId(id).oninput=()=>{byId('atlasPalette').value='custom'; refreshAtlasPreview();};
+for (const [id,output] of [['atlasSmooth','atlasSmoothValue'],['atlasCorners','atlasCornersValue']])
+  byId(id).oninput=event=>{
+    const value=Number(event.target.value);
+    byId(output).textContent=value ? (id==='atlasSmooth' ? `${value} yr` : `${value}%`) : 'Off';
+    clearTimeout(atlasSliderTimer);
+    atlasSliderTimer=setTimeout(refreshAtlasPreview,150);
+  };
+byId('downloadAtlas').onclick=()=>{
+  const button=byId('downloadAtlas'), warning=byId('atlasCrowded');
+  const options=atlasOptionsFromControls(), error=atlasOptionsError(options);
+  if (error) {
+    warning.hidden=false;
+    warning.textContent=error;
+    return;
+  }
+  button.disabled=true;
+  warning.hidden=false;
+  warning.textContent='Calculating the full SVG and placing labels…';
+  requestAnimationFrame(()=>setTimeout(()=>{
+    try {
+      showAtlasCrowded(downloadAtlasSvg(options));
+    } catch (error) {
+      warning.hidden=false;
+      warning.textContent=`SVG export failed: ${error instanceof Error ? error.message : String(error)}`;
+    } finally {
+      button.disabled=false;
+    }
+  },0));
+};
 const point = event => {
   const [along,across]=fromScreen(event.offsetX,event.offsetY);
   return {along:Math.min(right,Math.max(left,along)),across,inside:along>=left && along<=right};
@@ -1511,7 +2630,7 @@ canvas.onpointermove=event=>{
     const index=state.modern && !state.radius || after<=0 ||
       along-plotColumns[before].x<=plotColumns[after].x-along ? before : after;
     row=hitRows.find(item=>across>=item.edge[index] && item.values[index]>0);
-    if (row) message=`${yearText(plotColumns[index].year)} · ${nameOf(row.key)}\n${format(row.values[index])} ${unit()}`;
+    if (row) message=`${yearText(plotColumns[index].year)} · ${row.region || nameOf(row.key)}\n${format(row.values[index])} ${unit()}`;
   }
   highlight(row?.key ?? null);
   if (!row) return;
